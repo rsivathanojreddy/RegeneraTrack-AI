@@ -1,0 +1,59 @@
+# Dependencies
+node_modules/
+frontend/node_modules/
+
+# Build output
+frontend/dist/
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+
+# Virtual environments
+venv/
+.venv/
+env/
+
+# Environment variables
+.env
+backend/.env
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+ehthumbs.db
+
+# Logs
+*.log
+npm-debug.log*
+
+# AI Models (large files)
+models/*.h5
+models/*.pkl
+models/*.pt
+models/*.onnx
+
+# Uploaded files
+backend/uploads/
+
+# Database
+*.db
+*.sqlite3
+
+# Coverage & Testing
+htmlcov/
+.coverage
+.pytest_cache/
+
+# Binary & Firebase / IDE cache
+*.apk
+.firebase/
+.idea/
+

@@ -1,0 +1,18 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "8000:8000"
+    environment:
+      - APP_NAME=RegeneraTrack AI
+      - DATABASE_URL=sqlite:///./regeneratrack.db
+      - SECRET_KEY=enterprise-super-secret-jwt-key-2026
+      - CORS_ORIGINS=http://localhost:5173,http://localhost:3000,http://localhost:8000
+    volumes:
+      - uploads_data:/app/backend/uploads
+    restart: always
+
+volumes:
+  uploads_data:
