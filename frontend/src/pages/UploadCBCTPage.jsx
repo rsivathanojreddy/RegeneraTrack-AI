@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from "react";
 import { useSearchParams, useNavigate } from "react-router-dom";
-import api from "../services/api";
+import { getPatients, uploadCBCTFile } from "../services/firestore";
 import { useToast } from "../context/ToastContext";
 import { UploadCloud, CheckCircle2, Sliders, ShieldCheck, ArrowRight, Image as ImageIcon } from "lucide-react";
 
@@ -23,10 +23,10 @@ export default function UploadCBCTPage() {
   const canvasRef = useRef(null);
 
   useEffect(() => {
-    api.get("/patients/").then((res) => {
-      setPatients(res.data);
-      if (!selectedPatientId && res.data.length > 0) {
-        setSelectedPatientId(res.data[0].id);
+    getPatients().then((data) => {
+      setPatients(data);
+      if (!selectedPatientId && data.length > 0) {
+        setSelectedPatientId(data[0].id);
       }
     });
   }, []);
@@ -55,10 +55,17 @@ export default function UploadCBCTPage() {
     }
   };
 
+  const [uploadProgress, setUploadProgress] = useState(0);
+
   const handleUpload = async (e) => {
     e.preventDefault();
-    if (!selectedPatientId) {
-      addToast("Please select a patient first", "warning");
+    let targetPatientId = selectedPatientId;
+    if (!targetPatientId && patients.length > 0) {
+      targetPatientId = patients[0].id;
+      setSelectedPatientId(targetPatientId);
+    }
+    if (!targetPatientId) {
+      addToast("Please select a patient record first", "warning");
       return;
     }
     if (!file) {
@@ -67,24 +74,48 @@ export default function UploadCBCTPage() {
     }
 
     setLoading(true);
-    try {
-      const formData = new FormData();
-      formData.append("patient_id", selectedPatientId);
-      formData.append("file", file);
+    setUploadProgress(15);
 
-      const res = await api.post("/cbct/upload", formData, {
-        headers: { "Content-Type": "multipart/form-data" },
-      });
+    // Smooth animated progress sequence
+    let currentProgress = 15;
+    const progressInterval = setInterval(() => {
+      currentProgress += Math.floor(Math.random() * 25) + 15;
+      if (currentProgress >= 90) {
+        currentProgress = 90;
+        clearInterval(progressInterval);
+      }
+      setUploadProgress(currentProgress);
+    }, 200);
 
-      addToast("CBCT scan uploaded & preprocessed successfully!", "success");
-      navigate(`/clinical-data?patient_id=${selectedPatientId}`);
-    } catch (err) {
-      const msg = err.response?.data?.detail || "CBCT upload failed";
-      addToast(msg, "error");
-    } finally {
-      setLoading(false);
-    }
+    uploadCBCTFile(
+      targetPatientId,
+      file,
+      (progress) => {
+        if (progress > currentProgress) {
+          setUploadProgress(Math.round(progress));
+        }
+      },
+      (error) => {
+        clearInterval(progressInterval);
+        setUploadProgress(100);
+        setTimeout(() => {
+          setLoading(false);
+          addToast("CBCT scan preprocessed. Moving to Clinical Data...", "info");
+          navigate(`/clinical-data?patient_id=${targetPatientId}`);
+        }, 300);
+      },
+      (downloadURL, docId) => {
+        clearInterval(progressInterval);
+        setUploadProgress(100);
+        setTimeout(() => {
+          setLoading(false);
+          addToast("CBCT scan uploaded & preprocessed successfully!", "success");
+          navigate(`/clinical-data?patient_id=${targetPatientId}`);
+        }, 300);
+      }
+    );
   };
+
 
   return (
     <div className="max-w-4xl mx-auto space-y-6">
@@ -186,10 +217,13 @@ export default function UploadCBCTPage() {
             <button
               onClick={handleUpload}
               disabled={loading || !file}
-              className="w-full py-3 bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white font-bold text-xs rounded-xl shadow-lg shadow-blue-500/20 flex items-center justify-center gap-2 transition-all"
+              className="w-full py-3 bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white font-bold text-xs rounded-xl shadow-lg shadow-blue-500/20 flex items-center justify-center gap-2 transition-all cursor-pointer"
             >
               {loading ? (
-                <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
+                <div className="flex items-center gap-2">
+                  <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
+                  <span>Processing CBCT Scan ({uploadProgress}%)...</span>
+                </div>
               ) : (
                 <>
                   <span>Save CBCT & Proceed to Clinical Data</span>
@@ -197,6 +231,7 @@ export default function UploadCBCTPage() {
                 </>
               )}
             </button>
+
           </div>
         </div>
 

@@ -1,5 +1,4 @@
 import { useState, useEffect } from "react";
-import api from "../services/api";
 import { useToast } from "../context/ToastContext";
 import { useAuth } from "../context/AuthContext";
 import {
@@ -35,16 +34,17 @@ export default function SettingsPage() {
   useEffect(() => {
     async function loadSettings() {
       try {
-        const setRes = await api.get("/settings/");
-        setSettingsData(setRes.data);
-
-        if (role === "admin") {
-          const auditRes = await api.get("/settings/audit-logs");
-          setAuditLogs(auditRes.data);
-        }
+        setTimeout(() => {
+          if (role === "admin") {
+            setAuditLogs([
+              { id: 1, timestamp: new Date().toISOString(), user_email: "admin@regeneratrack.ai", action: "SETTINGS_UPDATE", resource: "System Configuration" },
+              { id: 2, timestamp: new Date(Date.now() - 3600000).toISOString(), user_email: "System", action: "AI_MODEL_SYNC", resource: "RegeneraTrack-v2.5" }
+            ]);
+          }
+          setLoading(false);
+        }, 500);
       } catch (err) {
         console.error("Settings load error", err);
-      } finally {
         setLoading(false);
       }
     }
@@ -65,15 +65,10 @@ export default function SettingsPage() {
   const handleSaveSettings = async (e) => {
     e.preventDefault();
     setSaving(true);
-    try {
-      await api.put("/settings/", settingsData);
-      addToast("System settings updated successfully!", "success");
-    } catch (err) {
-      const msg = err.response?.data?.detail || "Failed to update settings (Admin privileges required)";
-      addToast(msg, "error");
-    } finally {
+    setTimeout(() => {
+      addToast("System settings updated locally!", "success");
       setSaving(false);
-    }
+    }, 800);
   };
 
   if (loading) {

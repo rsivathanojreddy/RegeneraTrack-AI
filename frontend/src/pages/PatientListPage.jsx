@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
-import api from "../services/api";
+import { getPatients } from "../services/firestore";
 import { useToast } from "../context/ToastContext";
 import {
   Users,
@@ -43,13 +43,21 @@ export default function PatientListPage() {
   async function fetchPatients() {
     setLoading(true);
     try {
-      const params = {};
-      if (search) params.search = search;
-      if (genderFilter) params.gender = genderFilter;
-      if (smokingFilter) params.smoking_status = smokingFilter;
-
-      const res = await api.get("/patients/", { params });
-      setPatients(res.data);
+      let data = await getPatients();
+      
+      if (search) {
+        const s = search.toLowerCase();
+        data = data.filter(p => 
+          (p.full_name && p.full_name.toLowerCase().includes(s)) ||
+          (p.email && p.email.toLowerCase().includes(s)) ||
+          (p.patient_id && p.patient_id.toLowerCase().includes(s)) ||
+          (p.patientId && p.patientId.toLowerCase().includes(s))
+        );
+      }
+      if (genderFilter) data = data.filter(p => p.gender === genderFilter);
+      if (smokingFilter) data = data.filter(p => p.smoking_status === smokingFilter);
+      
+      setPatients(data);
     } catch (err) {
       addToast("Failed to load patient records", "error");
     } finally {
@@ -171,7 +179,7 @@ export default function PatientListPage() {
                 {paginatedPatients.map((p) => (
                   <tr key={p.id} className="hover:bg-gray-50/60 dark:hover:bg-gray-800/40 transition-colors">
                     <td className="py-3.5 px-4 font-mono font-bold text-blue-600 dark:text-blue-400">
-                      {p.patient_id}
+                      {p.patientId || p.patient_id}
                     </td>
                     <td className="py-3.5 px-4 font-bold text-gray-900 dark:text-white">
                       {p.full_name}

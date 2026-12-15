@@ -6,7 +6,7 @@ Generates structured clinical report payloads and saves report records in databa
 
 import io
 import uuid
-from typing import List
+from typing import List, Optional
 from fastapi import APIRouter, Depends, HTTPException, Response, status
 from sqlalchemy.orm import Session
 from reportlab.lib.pagesizes import letter
@@ -56,10 +56,11 @@ def create_report(
 @router.get("/payload/{patient_id}")
 def get_report_payload(
     patient_id: int,
-    prediction_id: int = None,
+    prediction_id: Optional[int] = None,
     db: Session = Depends(get_db),
     _: dict = Depends(get_current_user),
 ):
+
     """
     Generate full JSON payload for hospital PDF medical report rendering.
     """

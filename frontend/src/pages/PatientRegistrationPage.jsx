@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import api from "../services/api";
+import { createPatient } from "../services/firestore";
 import { useToast } from "../context/ToastContext";
 import { UserPlus, CheckCircle2, ShieldCheck, ArrowRight } from "lucide-react";
 
@@ -40,12 +40,12 @@ export default function PatientRegistrationPage() {
     setLoading(true);
 
     try {
-      const res = await api.post("/patients/", formData);
-      addToast(`Patient ${res.data.full_name} registered successfully! ID: ${res.data.patient_id}`, "success");
-      navigate(`/upload-cbct?patient_id=${res.data.id}`);
+      const patientId = await createPatient(formData);
+      addToast(`Patient ${formData.full_name} registered successfully!`, "success");
+      navigate(`/upload-cbct?patient_id=${patientId}`);
     } catch (err) {
-      const msg = err.response?.data?.detail || "Patient registration failed";
-      addToast(msg, "error");
+      console.error(err);
+      addToast("Patient registration failed", "error");
     } finally {
       setLoading(false);
     }

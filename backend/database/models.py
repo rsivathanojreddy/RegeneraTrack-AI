@@ -13,7 +13,7 @@ Defines 9 normalized PostgreSQL-compatible ORM tables:
 9. settings: Hospital configuration, AI threshold tuning, app preferences
 """
 
-from datetime import datetime
+from datetime import datetime, timezone
 from sqlalchemy import (
     Column,
     Integer,
@@ -42,8 +42,8 @@ class User(Base):
     role = Column(String(50), default="doctor")  # doctor, admin, researcher
     is_active = Column(Boolean, default=True)
     last_login = Column(DateTime, nullable=True)
-    created_at = Column(DateTime, default=datetime.utcnow)
-    updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+    created_at = Column(DateTime, default=lambda: datetime.now(timezone.utc))
+    updated_at = Column(DateTime, default=lambda: datetime.now(timezone.utc), onupdate=lambda: datetime.now(timezone.utc))
 
 
 class Patient(Base):
@@ -69,8 +69,8 @@ class Patient(Base):
     medications = Column(Text, nullable=True)
     consent_given = Column(Boolean, default=True)
 
-    created_at = Column(DateTime, default=datetime.utcnow)
-    updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+    created_at = Column(DateTime, default=lambda: datetime.now(timezone.utc))
+    updated_at = Column(DateTime, default=lambda: datetime.now(timezone.utc), onupdate=lambda: datetime.now(timezone.utc))
 
     # Relationships
     clinical_records = relationship("ClinicalData", back_populates="patient", cascade="all, delete-orphan")
@@ -96,7 +96,7 @@ class ClinicalData(Base):
     furcation_involvement = Column(Integer, default=0)  # Class 0-3
     tooth_number = Column(String(10), nullable=True)  # FDI/Universal number
     notes = Column(Text, nullable=True)
-    recorded_at = Column(DateTime, default=datetime.utcnow)
+    recorded_at = Column(DateTime, default=lambda: datetime.now(timezone.utc))
 
     patient = relationship("Patient", back_populates="clinical_records")
 
@@ -118,7 +118,7 @@ class Biomarker(Base):
     opg = Column(Float, nullable=True)  # Osteoprotegerin (pg/mL)
     rankl = Column(Float, nullable=True)  # RANKL (pg/mL)
     notes = Column(Text, nullable=True)
-    recorded_at = Column(DateTime, default=datetime.utcnow)
+    recorded_at = Column(DateTime, default=lambda: datetime.now(timezone.utc))
 
     patient = relationship("Patient", back_populates="biomarker_records")
 
@@ -136,7 +136,7 @@ class CBCTFile(Base):
     file_size = Column(Integer, nullable=False)
     preprocessing_status = Column(String(50), default="processed")  # raw, processed, enhanced
     dimensions = Column(String(50), default="512x512")
-    uploaded_at = Column(DateTime, default=datetime.utcnow)
+    uploaded_at = Column(DateTime, default=lambda: datetime.now(timezone.utc))
 
     patient = relationship("Patient", back_populates="cbct_files")
 
@@ -160,7 +160,7 @@ class Prediction(Base):
     treatment_recommendation = Column(Text, nullable=False)
     feature_contributions_json = Column(JSON, nullable=True)  # SHAP factor impact breakdown
     model_badge = Column(String(100), default="RegeneraTrack Hybrid Fusion Engine v2.5")
-    predicted_at = Column(DateTime, default=datetime.utcnow)
+    predicted_at = Column(DateTime, default=lambda: datetime.now(timezone.utc))
 
     patient = relationship("Patient", back_populates="predictions")
 
@@ -176,7 +176,7 @@ class Report(Base):
     report_code = Column(String(50), unique=True, nullable=False)
     doctor_notes = Column(Text, nullable=True)
     pdf_path = Column(String(500), nullable=True)
-    generated_at = Column(DateTime, default=datetime.utcnow)
+    generated_at = Column(DateTime, default=lambda: datetime.now(timezone.utc))
 
     patient = relationship("Patient", back_populates="reports")
 
@@ -192,7 +192,7 @@ class AuditLog(Base):
     action = Column(String(100), nullable=False)  # CREATE, READ, UPDATE, DELETE, LOGIN
     resource = Column(String(255), nullable=False)  # Endpoint / Table name
     ip_address = Column(String(50), nullable=True)
-    timestamp = Column(DateTime, default=datetime.utcnow)
+    timestamp = Column(DateTime, default=lambda: datetime.now(timezone.utc))
 
 
 class Setting(Base):
@@ -205,4 +205,4 @@ class Setting(Base):
     hospital_logo_url = Column(String(500), nullable=True)
     ai_risk_threshold = Column(Float, default=70.0)  # Threshold for Low Risk classification
     notification_enabled = Column(Boolean, default=True)
-    updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+    updated_at = Column(DateTime, default=lambda: datetime.now(timezone.utc), onupdate=lambda: datetime.now(timezone.utc))

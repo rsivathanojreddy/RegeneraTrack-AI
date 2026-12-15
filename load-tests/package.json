@@ -1,0 +1,14 @@
+{
+  "name": "regeneratrack-load-tests",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Baseline and concurrent load testing (100 virtual users for 60s) with ExcelJS analysis reporting for RegeneraTrack AI",
+  "scripts": {
+    "test": "node src/loadRunner.js",
+    "test:quick": "node src/loadRunner.js --users=20 --duration=10"
+  },
+  "dependencies": {
+    "exceljs": "^4.4.0"
+  }
+}

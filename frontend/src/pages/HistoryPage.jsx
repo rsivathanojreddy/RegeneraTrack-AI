@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import api from "../services/api";
+import { getPatients, getPredictions } from "../services/firestore";
 import { useToast } from "../context/ToastContext";
 import { History, Search, Brain, FileText, Calendar, ArrowRight } from "lucide-react";
 
@@ -14,10 +14,10 @@ export default function HistoryPage() {
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
-    api.get("/patients/").then((res) => {
-      setPatients(res.data);
-      if (res.data.length > 0) {
-        setSelectedPatientId(res.data[0].id);
+    getPatients().then((data) => {
+      setPatients(data);
+      if (data.length > 0) {
+        setSelectedPatientId(data[0].id);
       }
     });
   }, []);
@@ -31,8 +31,8 @@ export default function HistoryPage() {
   async function fetchHistory(pId) {
     setLoading(true);
     try {
-      const res = await api.get(`/predictions/${pId}`);
-      setPredictions(res.data);
+      const data = await getPredictions(pId);
+      setPredictions(data);
     } catch (err) {
       addToast("Failed to fetch prediction history", "error");
     } finally {
@@ -92,7 +92,7 @@ export default function HistoryPage() {
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2 text-xs font-bold text-gray-900 dark:text-white">
                       <Calendar className="w-3.5 h-3.5 text-blue-500" />
-                      <span>{new Date(pred.predicted_at).toLocaleString()}</span>
+                      <span>{pred.createdAt ? new Date(pred.createdAt?.toDate ? pred.createdAt.toDate() : pred.createdAt).toLocaleString() : "Just now"}</span>
                     </div>
 
                     <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-blue-100 dark:bg-blue-950 text-blue-700 dark:text-blue-300">

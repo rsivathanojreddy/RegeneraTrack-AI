@@ -1,0 +1,15 @@
+{
+  "name": "regeneratrack-selenium-tests",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "End-to-End Selenium WebDriver test suite and ExcelJS analysis reporter for RegeneraTrack AI Web Application",
+  "scripts": {
+    "test": "node src/runTests.js",
+    "test:headed": "node src/runTests.js --headed"
+  },
+  "dependencies": {
+    "exceljs": "^4.4.0",
+    "selenium-webdriver": "^4.27.0"
+  }
+}

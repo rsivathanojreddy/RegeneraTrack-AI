@@ -128,10 +128,13 @@ def export_patients_excel(
     """
     Export patient predictions and clinical summary as an Excel (.xlsx) workbook.
     """
-    import openpyxl
+    import openpyxl  # type: ignore
     wb = openpyxl.Workbook()
     ws = wb.active
-    ws.title = "Prediction Analytics"
+    if ws is None:
+        ws = wb.create_sheet(title="Prediction Analytics")
+    else:
+        ws.title = "Prediction Analytics"
 
     headers = [
         "Patient ID",

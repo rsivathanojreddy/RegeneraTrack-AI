@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { useSearchParams, useNavigate } from "react-router-dom";
-import api from "../services/api";
+import { getPatients, addClinicalData } from "../services/firestore";
 import { useToast } from "../context/ToastContext";
 import { Stethoscope, CheckCircle2, ArrowRight } from "lucide-react";
 
@@ -27,10 +27,10 @@ export default function ClinicalDataPage() {
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
-    api.get("/patients/").then((res) => {
-      setPatients(res.data);
-      if (!selectedPatientId && res.data.length > 0) {
-        setSelectedPatientId(res.data[0].id);
+    getPatients().then((data) => {
+      setPatients(data);
+      if (!selectedPatientId && data.length > 0) {
+        setSelectedPatientId(data[0].id);
       }
     });
   }, []);
@@ -45,23 +45,24 @@ export default function ClinicalDataPage() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!selectedPatientId) {
+    let targetPatientId = selectedPatientId;
+    if (!targetPatientId && patients.length > 0) {
+      targetPatientId = patients[0].id;
+      setSelectedPatientId(targetPatientId);
+    }
+    if (!targetPatientId) {
       addToast("Please select a patient first", "warning");
       return;
     }
 
     setLoading(true);
     try {
-      await api.post("/clinical-data/", {
-        patient_id: Number(selectedPatientId),
-        ...formData,
-      });
+      await addClinicalData(targetPatientId, formData);
 
       addToast("Clinical parameters saved to database!", "success");
-      navigate(`/biomarkers?patient_id=${selectedPatientId}`);
+      navigate(`/biomarkers?patient_id=${targetPatientId}`);
     } catch (err) {
-      const msg = err.response?.data?.detail || "Failed to save clinical data";
-      addToast(msg, "error");
+      addToast(err.message || "Failed to save clinical data", "error");
     } finally {
       setLoading(false);
     }

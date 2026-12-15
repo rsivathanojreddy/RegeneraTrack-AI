@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { useSearchParams, useNavigate } from "react-router-dom";
-import api from "../services/api";
+import { getPatients, addBiomarkers } from "../services/firestore";
 import { useToast } from "../context/ToastContext";
 import { Activity, ArrowRight, Info } from "lucide-react";
 
@@ -28,10 +28,10 @@ export default function BiomarkersPage() {
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
-    api.get("/patients/").then((res) => {
-      setPatients(res.data);
-      if (!selectedPatientId && res.data.length > 0) {
-        setSelectedPatientId(res.data[0].id);
+    getPatients().then((data) => {
+      setPatients(data);
+      if (!selectedPatientId && data.length > 0) {
+        setSelectedPatientId(data[0].id);
       }
     });
   }, []);
@@ -46,23 +46,24 @@ export default function BiomarkersPage() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!selectedPatientId) {
+    let targetPatientId = selectedPatientId;
+    if (!targetPatientId && patients.length > 0) {
+      targetPatientId = patients[0].id;
+      setSelectedPatientId(targetPatientId);
+    }
+    if (!targetPatientId) {
       addToast("Please select a patient first", "warning");
       return;
     }
 
     setLoading(true);
     try {
-      await api.post("/biomarkers/", {
-        patient_id: Number(selectedPatientId),
-        ...formData,
-      });
+      await addBiomarkers(targetPatientId, formData);
 
       addToast("Biomarker profile recorded in database!", "success");
-      navigate(`/prediction?patient_id=${selectedPatientId}`);
+      navigate(`/prediction?patient_id=${targetPatientId}`);
     } catch (err) {
-      const msg = err.response?.data?.detail || "Failed to record biomarkers";
-      addToast(msg, "error");
+      addToast(err.message || "Failed to save biomarker data", "error");
     } finally {
       setLoading(false);
     }

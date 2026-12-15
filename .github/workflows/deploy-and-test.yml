@@ -1,0 +1,155 @@
+name: Deploy to GitHub Pages & Run Live Selenium E2E Tests
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+  workflow_dispatch:
+    inputs:
+      base_url:
+        description: "Optional live GitHub Pages URL override"
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    outputs:
+      page_url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "npm"
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install Frontend Dependencies
+        working-directory: frontend
+        run: npm ci
+
+      - name: Build Application for GitHub Pages
+        working-directory: frontend
+        env:
+          VITE_BASE_PATH: /${{ github.event.repository.name }}/
+        run: |
+          npm run build
+          cp dist/index.html dist/404.html
+
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload GitHub Pages Artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: frontend/dist
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
+
+  e2e-live-test:
+    needs: [ deploy ]
+    if: always() && (github.event_name == 'pull_request' || needs.deploy.result == 'success')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Resolve Live Deployment URL
+        id: target
+        run: |
+          DEFAULT_URL="https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/"
+          BASE_URL="${{ github.event.inputs.base_url || needs.deploy.outputs.page_url }}"
+          if [ -z "$BASE_URL" ]; then
+            BASE_URL="$DEFAULT_URL"
+          fi
+          echo "base_url=$BASE_URL" >> "$GITHUB_OUTPUT"
+          echo "Resolved BASE_URL=$BASE_URL"
+
+      - name: Wait for Deployment & Verify HTTP 200
+        id: check_live
+        run: |
+          URL="${{ steps.target.outputs.base_url }}"
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            CODE=$(curl -s -L -o /dev/null -w "%{http_code}" "$URL" || echo "000")
+            if [ "$CODE" != "200" ]; then
+              echo "Deployment environment returned HTTP $CODE on PR; skipping live E2E tests."
+              echo "available=false" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+            echo "available=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          for i in $(seq 1 24); do
+            CODE=$(curl -s -L -o /dev/null -w "%{http_code}" "$URL" || echo "000")
+            echo "Attempt $i: HTTP $CODE from $URL"
+            if [ "$CODE" = "200" ]; then
+              echo "available=true" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+            sleep 5
+          done
+          echo "Deployment URL did not return HTTP 200 within 120s."
+          exit 1
+
+      - name: Setup Node.js 20
+        if: steps.check_live.outputs.available == 'true'
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Configure Chrome Browser
+        if: steps.check_live.outputs.available == 'true'
+        uses: browser-actions/setup-chrome@v1
+
+      - name: Install Live Selenium E2E Dependencies
+        if: steps.check_live.outputs.available == 'true'
+        working-directory: e2e-live-tests
+        run: npm install
+
+      - name: Run Headless Selenium E2E Tests Against Live GitHub Pages
+        if: steps.check_live.outputs.available == 'true'
+        working-directory: e2e-live-tests
+        env:
+          BASE_URL: ${{ steps.target.outputs.base_url }}
+          HEADLESS: "true"
+          E2E_TEST_EMAIL: ${{ secrets.E2E_TEST_EMAIL }}
+          E2E_TEST_PASSWORD: ${{ secrets.E2E_TEST_PASSWORD }}
+        run: npm test
+
+      - name: Upload Live E2E Test Artifacts
+        if: always() && steps.check_live.outputs.available == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: live-github-pages-e2e-results
+          path: Test Results/
+          retention-days: 30
+
+      - name: Publish GitHub Actions Execution Summary
+        if: always()
+        run: |
+          if [ "${{ steps.check_live.outputs.available }}" != "true" ]; then
+            echo "## Live GitHub Pages E2E Test Summary" >> "$GITHUB_STEP_SUMMARY"
+            echo "Skipped on pull_request because the GitHub Pages deployment environment is not yet active at \`${{ steps.target.outputs.base_url }}\`." >> "$GITHUB_STEP_SUMMARY"
+          elif [ -f "Test Results/Summary/summary.md" ]; then
+            cat "Test Results/Summary/summary.md" >> "$GITHUB_STEP_SUMMARY"
+          fi

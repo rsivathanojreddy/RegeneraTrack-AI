@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import api from "../services/api";
+import { getDashboardStats, getPatients } from "../services/firestore";
 import {
   Users,
   Brain,
@@ -24,12 +24,12 @@ export default function DashboardPage() {
   useEffect(() => {
     async function loadDashboardData() {
       try {
-        const [statsRes, patientsRes] = await Promise.all([
-          api.get("/analytics/summary"),
-          api.get("/patients/?limit=5"),
+        const [statsData, patientsData] = await Promise.all([
+          getDashboardStats(),
+          getPatients(),
         ]);
-        setStats(statsRes.data);
-        setRecentPatients(patientsRes.data);
+        setStats(statsData);
+        setRecentPatients(patientsData.slice(0, 5));
       } catch (err) {
         console.error("Error loading dashboard data", err);
       } finally {
@@ -77,7 +77,7 @@ export default function DashboardPage() {
             </div>
           </div>
           <p className="text-2xl font-extrabold text-gray-900 dark:text-white mt-3">
-            {stats?.total_patients || 0}
+            {stats?.totalPatients || 0}
           </p>
           <p className="text-[11px] text-gray-500 mt-1 flex items-center gap-1">
             <span className="text-emerald-500 font-bold">Live DB Sync</span> registered records
@@ -94,7 +94,7 @@ export default function DashboardPage() {
             </div>
           </div>
           <p className="text-2xl font-extrabold text-gray-900 dark:text-white mt-3">
-            {stats?.average_success_rate ? `${stats.average_success_rate}%` : "84.2%"}
+            {stats?.successRate ? `${stats.successRate}%` : "0%"}
           </p>
           <p className="text-[11px] text-gray-500 mt-1 flex items-center gap-1">
             <span className="text-emerald-500 font-bold">+4.1%</span> vs historical baselines
@@ -111,7 +111,7 @@ export default function DashboardPage() {
             </div>
           </div>
           <p className="text-2xl font-extrabold text-gray-900 dark:text-white mt-3">
-            {stats?.total_predictions || 0}
+            {stats?.totalPredictions || 0}
           </p>
           <p className="text-[11px] text-gray-500 mt-1">Generated multimodal forecasts</p>
         </div>
@@ -126,7 +126,7 @@ export default function DashboardPage() {
             </div>
           </div>
           <p className="text-2xl font-extrabold text-rose-600 dark:text-rose-400 mt-3">
-            {stats?.high_risk_patients || 0}
+            {stats?.unfavorablePredictions || 0}
           </p>
           <p className="text-[11px] text-gray-500 mt-1">Requires pre-surgical host modulation</p>
         </div>
@@ -229,7 +229,7 @@ export default function DashboardPage() {
                 {recentPatients.map((p) => (
                   <tr key={p.id} className="hover:bg-gray-50/50 dark:hover:bg-gray-800/40 transition-colors">
                     <td className="py-3 px-4 font-mono font-bold text-blue-600 dark:text-blue-400">
-                      {p.patient_id}
+                      {p.patientId || p.patient_id}
                     </td>
                     <td className="py-3 px-4 font-medium text-gray-900 dark:text-white">
                       {p.full_name}

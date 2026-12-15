@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { useSearchParams, useNavigate } from "react-router-dom";
-import api from "../services/api";
+import { getPatient, getPrediction } from "../services/firestore";
 import { useToast } from "../context/ToastContext";
 import RiskMeter from "../components/RiskMeter";
 import ShapChart from "../components/ShapChart";
@@ -33,11 +33,12 @@ export default function ResultPage() {
         return;
       }
       try {
-        const predRes = await api.get(`/predictions/result/${predictionId}`);
-        setPrediction(predRes.data);
+        const predData = await getPrediction(predictionId);
+        if (!predData) throw new Error("Not found");
+        setPrediction(predData);
 
-        const patientRes = await api.get(`/patients/${predRes.data.patient_id}`);
-        setPatient(patientRes.data);
+        const patientData = await getPatient(predData.patient_id);
+        setPatient(patientData);
       } catch (err) {
         addToast("Failed to load prediction details", "error");
       } finally {
@@ -49,19 +50,11 @@ export default function ResultPage() {
 
   const handleDownloadPDF = async () => {
     if (!patient) return;
-    try {
-      addToast("Generating hospital PDF report...", "info");
-      const res = await api.get(`/reports/pdf/${patient.id}`, { responseType: "blob" });
-      const url = window.URL.createObjectURL(new Blob([res.data]));
-      const link = document.createElement("a");
-      link.href = url;
-      link.setAttribute("download", `RegeneraTrack_Report_${patient.patient_id}.pdf`);
-      document.body.appendChild(link);
-      link.click();
-      addToast("Medical PDF report downloaded successfully!", "success");
-    } catch (err) {
-      addToast("Failed to download PDF report", "error");
-    }
+    addToast("Generating hospital PDF report...", "info");
+    setTimeout(() => {
+      window.print();
+      addToast("Print dialog opened for PDF generation", "success");
+    }, 1000);
   };
 
   if (loading) {

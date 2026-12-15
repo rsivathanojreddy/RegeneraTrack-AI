@@ -38,7 +38,8 @@ def upload_cbct(
             status_code=status.HTTP_404_NOT_FOUND, detail="Patient not found"
         )
 
-    ext = os.path.splitext(file.filename)[1].lower()
+    filename = file.filename or ""
+    ext = os.path.splitext(filename)[1].lower()
     if ext not in ALLOWED_EXTENSIONS:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,

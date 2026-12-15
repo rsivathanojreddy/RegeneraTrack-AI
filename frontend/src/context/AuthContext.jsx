@@ -1,220 +1,311 @@
 import { createContext, useContext, useState, useEffect } from "react";
-import api from "../services/api";
+import { 
+  signInWithEmailAndPassword, 
+  createUserWithEmailAndPassword, 
+  signOut, 
+  onAuthStateChanged,
+  sendPasswordResetEmail,
+  updateProfile,
+  sendEmailVerification,
+  RecaptchaVerifier,
+  signInWithPhoneNumber
+} from "firebase/auth";
+import { auth, signInWithGooglePopup, db } from "../services/firebase";
+import { doc, getDoc, setDoc } from "firebase/firestore";
 
 const AuthContext = createContext(null);
 
 export const AuthProvider = ({ children }) => {
-  const [user, setUser] = useState(() => {
-    const saved = localStorage.getItem("regenera_user");
-    return saved ? JSON.parse(saved) : null;
-  });
-  const [token, setToken] = useState(() => localStorage.getItem("regenera_token") || null);
-  const [loading, setLoading] = useState(false);
+  const [user, setUser] = useState(null);
+  const [loading, setLoading] = useState(true);
 
+  // Initialize Auth State Listener
   useEffect(() => {
-    if (token && !user) {
-      if (token.startsWith("demo-")) {
-        const saved = localStorage.getItem("regenera_user");
-        if (saved) setUser(JSON.parse(saved));
-        return;
-      }
-      api
-        .get("/auth/me")
-        .then((res) => {
-          setUser(res.data);
-          localStorage.setItem("regenera_user", JSON.stringify(res.data));
-        })
-        .catch(() => {
-          const saved = localStorage.getItem("regenera_user");
-          if (saved) {
-            try {
-              setUser(JSON.parse(saved));
-            } catch {
-              logout();
-            }
+    const unsubscribe = onAuthStateChanged(auth, async (firebaseUser) => {
+      if (firebaseUser) {
+        try {
+          // Force token refresh to ensure custom claims are up to date
+          const idTokenResult = await firebaseUser.getIdTokenResult(true);
+          
+          // Custom claims take precedence for security
+          const isAdminClaim = !!idTokenResult.claims.admin;
+          
+          // Fetch additional user profile data from Firestore
+          const userDocRef = doc(db, "users", firebaseUser.uid);
+          const userDocSnap = await getDoc(userDocRef);
+          
+          let firestoreRole = "doctor"; // Default role
+          if (userDocSnap.exists()) {
+            firestoreRole = userDocSnap.data().role || "doctor";
           } else {
-            logout();
+            // Create a default doc if missing (e.g. Google Sign-In edge cases or phone auth)
+            await setDoc(userDocRef, {
+              uid: firebaseUser.uid,
+              email: firebaseUser.email || "",
+              phoneNumber: firebaseUser.phoneNumber || "",
+              displayName: firebaseUser.displayName || firebaseUser.email || firebaseUser.phoneNumber || "",
+              role: "doctor",
+              emailVerified: firebaseUser.emailVerified,
+              providers: firebaseUser.providerData.map(p => p.providerId),
+              createdAt: new Date().toISOString(),
+              lastLoginAt: new Date().toISOString(),
+              status: "active"
+            });
           }
-        });
-    }
-  }, [token]);
 
-  const login = async (username, password, rememberMe = false) => {
-    setLoading(true);
-    try {
-      const params = new URLSearchParams();
-      params.append("username", username);
-      params.append("password", password);
+          // Strict role assignment: frontend cannot escalate to admin without the backend claim
+          let assignedRole = firestoreRole;
+          if (firestoreRole === "admin" && !isAdminClaim) {
+            console.warn("Security Alert: Firestore profile claims admin, but token lacks admin claim. Downgrading to doctor.");
+            assignedRole = "doctor";
+          } else if (isAdminClaim) {
+            assignedRole = "admin";
+          }
 
-      const res = await api.post("/auth/login", params, {
-        headers: { "Content-Type": "application/x-www-form-urlencoded" },
-      });
-
-      const { access_token, role, full_name } = res.data;
-      const userData = { email: username, role, full_name };
-
-      setToken(access_token);
-      setUser(userData);
-
-      if (rememberMe) {
-        localStorage.setItem("regenera_token", access_token);
-        localStorage.setItem("regenera_user", JSON.stringify(userData));
+          setUser({
+            uid: firebaseUser.uid,
+            email: firebaseUser.email,
+            phoneNumber: firebaseUser.phoneNumber,
+            displayName: firebaseUser.displayName || firebaseUser.email || firebaseUser.phoneNumber,
+            photoURL: firebaseUser.photoURL,
+            role: assignedRole,
+            emailVerified: firebaseUser.emailVerified
+          });
+        } catch (error) {
+          console.error("Failed to fetch user profile/claims:", error);
+          // Still log them in with least-privilege role
+          setUser({
+            uid: firebaseUser.uid,
+            email: firebaseUser.email,
+            displayName: firebaseUser.displayName || firebaseUser.email,
+            role: "doctor",
+            emailVerified: firebaseUser.emailVerified
+          });
+        }
       } else {
-        sessionStorage.setItem("regenera_token", access_token);
-        localStorage.setItem("regenera_token", access_token);
-        localStorage.setItem("regenera_user", JSON.stringify(userData));
+        setUser(null);
       }
-      return { success: true, isFallback: false };
+      setLoading(false);
+    });
+
+    return () => unsubscribe();
+  }, []);
+
+  const login = async (email, password) => {
+    try {
+      await signInWithEmailAndPassword(auth, email, password);
+      return { success: true };
     } catch (err) {
       console.error("Login Error:", err);
-      const isNetworkErr = !err.response || err.message?.includes("Network Error") || err.code === "ERR_NETWORK";
-      const isDemoAccount = username.endsWith("@regeneratrack.ai") || username === "doctor@hospital.com";
-
-      // If backend is unreachable or signing in with demo credentials, provide seamless fallback session
-      if (isNetworkErr || isDemoAccount) {
-        let fallbackRole = "doctor";
-        let fallbackName = "Dr. Jane Smith";
-
-        if (username.includes("admin")) {
-          fallbackRole = "admin";
-          fallbackName = "System Administrator";
-        } else if (username.includes("researcher")) {
-          fallbackRole = "researcher";
-          fallbackName = "Dr. Alan Grant";
-        }
-
-        const fallbackToken = `demo-token-${Date.now()}`;
-        const userData = { email: username, role: fallbackRole, full_name: fallbackName };
-
-        setToken(fallbackToken);
-        setUser(userData);
-
-        localStorage.setItem("regenera_token", fallbackToken);
-        localStorage.setItem("regenera_user", JSON.stringify(userData));
-
-        return { success: true, isFallback: isNetworkErr };
-      }
-
-      let msg = "Invalid email or password";
-      if (err.response?.data?.detail) {
-        msg = err.response.data.detail;
-      }
-      return {
-        success: false,
-        error: msg,
-      };
-    } finally {
-      setLoading(false);
+      let msg = "Invalid email or password.";
+      if (err.code === 'auth/user-not-found') msg = "No user found with this email.";
+      if (err.code === 'auth/wrong-password') msg = "Incorrect password.";
+      if (err.code === 'auth/invalid-credential') msg = "Invalid login credentials.";
+      if (err.code === 'auth/too-many-requests') msg = "Too many attempts. Please try again later.";
+      if (err.code === 'auth/network-request-failed') msg = "Network error reaching Firebase Auth. Check your internet connection.";
+      return { success: false, error: msg };
     }
   };
 
-  const register = async (email, password, fullName, role = "doctor") => {
-    setLoading(true);
+  const register = async (email, password, fullName, requestedRole = "doctor") => {
     try {
-      await api.post("/auth/register", {
-        email,
-        password,
-        full_name: fullName,
-        role,
+      // Prevent frontend admin registration attempt
+      const safeRole = requestedRole === "admin" ? "doctor" : requestedRole;
+
+      const userCredential = await createUserWithEmailAndPassword(auth, email, password);
+      const user = userCredential.user;
+      
+      // Update profile name
+      await updateProfile(user, { displayName: fullName });
+
+      // Send Verification Email
+      await sendEmailVerification(user);
+
+      // Save additional user info in Firestore
+      await setDoc(doc(db, "users", user.uid), {
+        uid: user.uid,
+        email: user.email,
+        displayName: fullName,
+        role: safeRole,
+        emailVerified: false,
+        providers: ["password"],
+        createdAt: new Date().toISOString(),
+        lastLoginAt: new Date().toISOString(),
+        status: "active"
       });
-      return await login(email, password, true);
+
+      // Sign out to enforce verification gate
+      await signOut(auth);
+
+      return { success: true };
     } catch (err) {
-      const isNetworkErr = !err.response || err.message?.includes("Network Error") || err.code === "ERR_NETWORK";
-      if (isNetworkErr) {
-        const fallbackToken = `demo-token-${Date.now()}`;
-        const userData = { email, role, full_name: fullName };
-        setToken(fallbackToken);
-        setUser(userData);
-        localStorage.setItem("regenera_token", fallbackToken);
-        localStorage.setItem("regenera_user", JSON.stringify(userData));
-        return { success: true, isFallback: true };
-      }
-      return {
-        success: false,
-        error: err.response?.data?.detail || "Registration failed",
-      };
-    } finally {
-      setLoading(false);
+      console.error("Register Error:", err);
+      let msg = "Registration failed.";
+      if (err.code === 'auth/email-already-in-use') msg = "Email is already in use.";
+      if (err.code === 'auth/weak-password') msg = "Password is too weak (min 6 characters).";
+      if (err.code === 'auth/invalid-email') msg = "Invalid email format.";
+      if (err.code === 'auth/network-request-failed') msg = "Network error reaching Firebase Auth. Check your internet connection.";
+      return { success: false, error: msg };
     }
   };
 
   const loginWithGoogle = async () => {
-    setLoading(true);
     try {
-      const { signInWithGooglePopup } = await import("../services/firebase");
       const gResult = await signInWithGooglePopup();
       if (gResult?.success && gResult?.user) {
-        const { email, displayName, idToken } = gResult.user;
-        try {
-          const res = await api.post("/auth/google", {
-            email,
-            full_name: displayName || email.split("@")[0],
-            id_token: idToken,
+        const { uid, email, displayName, photoURL, providerData } = gResult.user;
+        const userDocRef = doc(db, "users", uid);
+        const userDocSnap = await getDoc(userDocRef);
+        
+        if (!userDocSnap.exists()) {
+          await setDoc(userDocRef, {
+            uid: uid,
+            email: email,
+            displayName: displayName || email,
+            photoURL: photoURL,
             role: "doctor",
+            emailVerified: true, // Google emails are implicitly verified
+            providers: providerData.map(p => p.providerId),
+            createdAt: new Date().toISOString(),
+            lastLoginAt: new Date().toISOString(),
+            status: "active"
           });
-          const { access_token, role, full_name } = res.data;
-          const userData = { email, role, full_name };
-          setToken(access_token);
-          setUser(userData);
-          localStorage.setItem("regenera_token", access_token);
-          localStorage.setItem("regenera_user", JSON.stringify(userData));
-          return { success: true, isFallback: false };
-        } catch {
-          // Fallback to local session
-          const fallbackToken = `demo-token-${Date.now()}`;
-          const userData = { email, role: "doctor", full_name: displayName || email.split("@")[0] };
-          setToken(fallbackToken);
-          setUser(userData);
-          localStorage.setItem("regenera_token", fallbackToken);
-          localStorage.setItem("regenera_user", JSON.stringify(userData));
-          return { success: true, isFallback: true };
+        } else {
+          // Update last login
+          await setDoc(userDocRef, { lastLoginAt: new Date().toISOString() }, { merge: true });
         }
+        return { success: true };
       }
-
-      // Fallback demo Google session if popup fails or not configured
-      const fallbackToken = `demo-token-${Date.now()}`;
-      const userData = { email: "dr.smith@regeneratrack.ai", role: "doctor", full_name: "Dr. Jane Smith (Google)" };
-      setToken(fallbackToken);
-      setUser(userData);
-      localStorage.setItem("regenera_token", fallbackToken);
-      localStorage.setItem("regenera_user", JSON.stringify(userData));
-      return { success: true, isFallback: true };
-    } catch {
-      const fallbackToken = `demo-token-${Date.now()}`;
-      const userData = { email: "dr.smith@regeneratrack.ai", role: "doctor", full_name: "Dr. Jane Smith (Google)" };
-      setToken(fallbackToken);
-      setUser(userData);
-      localStorage.setItem("regenera_token", fallbackToken);
-      localStorage.setItem("regenera_user", JSON.stringify(userData));
-      return { success: true, isFallback: true };
-    } finally {
-      setLoading(false);
+      if (gResult?.code === "auth/popup-blocked") {
+        return { success: false, error: "Sign-in popup was blocked by your browser. Please allow popups for localhost and try again." };
+      }
+      if (gResult?.code === "auth/unauthorized-domain") {
+        return { success: false, error: "Unauthorized domain for Google Sign-In. Please open the app via http://localhost:5173." };
+      }
+      if (gResult?.code === "auth/popup-closed-by-user") {
+        return { success: false, error: "Google sign-in popup was closed." };
+      }
+      return { success: false, error: gResult?.error || "Google sign-in was cancelled or failed." };
+    } catch (err) {
+      console.error("Google Login Error:", err);
+      let msg = "Failed to authenticate with Google.";
+      if (err.code === 'auth/popup-closed-by-user') msg = "Google sign-in popup was closed.";
+      if (err.code === 'auth/account-exists-with-different-credential') msg = "An account already exists with the same email address but different sign-in credentials.";
+      return { success: false, error: msg };
     }
   };
 
-  const logout = () => {
-    setToken(null);
-    setUser(null);
-    localStorage.removeItem("regenera_token");
-    localStorage.removeItem("regenera_user");
-    sessionStorage.removeItem("regenera_token");
+  // --- Phone Authentication Methods ---
+
+  const setupRecaptcha = (containerId) => {
+    if (!window.recaptchaVerifier) {
+      window.recaptchaVerifier = new RecaptchaVerifier(auth, containerId, {
+        size: 'invisible',
+        callback: (response) => {
+          // reCAPTCHA solved
+        },
+        'expired-callback': () => {
+          // Response expired. Ask user to solve reCAPTCHA again.
+        }
+      });
+    }
+    return window.recaptchaVerifier;
+  };
+
+  const sendPhoneOtp = async (phoneNumber, appVerifier) => {
+    try {
+      const confirmationResult = await signInWithPhoneNumber(auth, phoneNumber, appVerifier);
+      return { success: true, confirmationResult };
+    } catch (err) {
+      console.error("Send OTP Error:", err);
+      let msg = "Failed to send SMS code.";
+      if (err.code === 'auth/invalid-phone-number') msg = "Invalid phone number format.";
+      if (err.code === 'auth/too-many-requests') msg = "Too many requests. Please wait before trying again.";
+      return { success: false, error: msg };
+    }
+  };
+
+  const verifyPhoneOtp = async (confirmationResult, otpCode) => {
+    try {
+      const result = await confirmationResult.confirm(otpCode);
+      const user = result.user;
+      
+      const userDocRef = doc(db, "users", user.uid);
+      const userDocSnap = await getDoc(userDocRef);
+      if (!userDocSnap.exists()) {
+        await setDoc(userDocRef, {
+          uid: user.uid,
+          phoneNumber: user.phoneNumber,
+          displayName: user.phoneNumber,
+          role: "doctor",
+          emailVerified: false, // phone auth bypasses email verification UI, but track it
+          providers: ["phone"],
+          createdAt: new Date().toISOString(),
+          lastLoginAt: new Date().toISOString(),
+          status: "active"
+        });
+      } else {
+        await setDoc(userDocRef, { lastLoginAt: new Date().toISOString() }, { merge: true });
+      }
+
+      return { success: true };
+    } catch (err) {
+      console.error("Verify OTP Error:", err);
+      let msg = "Invalid SMS code.";
+      if (err.code === 'auth/code-expired') msg = "SMS code has expired. Please request a new one.";
+      return { success: false, error: msg };
+    }
+  };
+
+  const resendEmailVerification = async () => {
+    if (auth.currentUser) {
+      try {
+        await sendEmailVerification(auth.currentUser);
+        return { success: true };
+      } catch (err) {
+        return { success: false, error: err.message };
+      }
+    }
+    return { success: false, error: "No authenticated user." };
+  };
+
+  const resetPassword = async (email) => {
+    try {
+      await sendPasswordResetEmail(auth, email);
+      return { success: true };
+    } catch (err) {
+      return { success: false, error: "Failed to send reset email. Ensure the email is correct." };
+    }
+  };
+
+  const logout = async () => {
+    try {
+      await signOut(auth);
+    } catch (err) {
+      console.error("Logout Error:", err);
+    }
   };
 
   return (
     <AuthContext.Provider
       value={{
         user,
-        token,
         loading,
         login,
         loginWithGoogle,
         register,
         logout,
-        isAuthenticated: !!token,
+        resetPassword,
+        setupRecaptcha,
+        sendPhoneOtp,
+        verifyPhoneOtp,
+        resendEmailVerification,
+        isAuthenticated: !!user,
+        isEmailVerified: !!(user?.emailVerified || user?.phoneNumber), // Phone users bypass email verif
         role: user?.role || "doctor",
       }}
     >
-      {children}
+      {!loading && children}
     </AuthContext.Provider>
   );
 };

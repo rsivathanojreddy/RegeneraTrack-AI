@@ -1,0 +1,17 @@
+{
+  "name": "regeneratrack-appium-tests",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "End-to-End Node.js Appium (WebdriverIO UiAutomator2) 105-case QA suite and ExcelJS analysis reporter for RegeneraTrack AI Android APK",
+  "scripts": {
+    "preflight": "node src/runTests.js --preflight",
+    "audit:offline": "node src/runTests.js --offline-audit",
+    "test": "node src/runTests.js",
+    "verify-report": "node src/verifyReport.js"
+  },
+  "dependencies": {
+    "exceljs": "^4.4.0",
+    "webdriverio": "^9.12.0"
+  }
+}

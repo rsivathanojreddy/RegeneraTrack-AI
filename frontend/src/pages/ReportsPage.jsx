@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { useSearchParams } from "react-router-dom";
-import api from "../services/api";
+import { getPatients, getPatient, getPredictions } from "../services/firestore";
 import { useToast } from "../context/ToastContext";
 import {
   FileText,
@@ -24,10 +24,10 @@ export default function ReportsPage() {
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
-    api.get("/patients/").then((res) => {
-      setPatients(res.data);
-      if (!selectedPatientId && res.data.length > 0) {
-        setSelectedPatientId(res.data[0].id);
+    getPatients().then((data) => {
+      setPatients(data);
+      if (!selectedPatientId && data.length > 0) {
+        setSelectedPatientId(data[0].id);
       }
     });
   }, []);
@@ -41,8 +41,20 @@ export default function ReportsPage() {
   async function fetchPayload(pId) {
     setLoading(true);
     try {
-      const res = await api.get(`/reports/payload/${pId}`);
-      setReportPayload(res.data);
+      const patientData = await getPatient(pId);
+      const predictions = await getPredictions(pId);
+      const latestPrediction = predictions.length > 0 ? predictions[0] : null;
+
+      setReportPayload({
+        hospital_info: {
+          name: "RegeneraTrack Research Hospital",
+          department: "Department of Periodontology & Implantology",
+          contact: "contact@regeneratrack.ai | +1 (800) 555-0199"
+        },
+        report_code: `RPT-2026-${(pId || "0000").slice(-4).toUpperCase()}-${Date.now().toString().slice(-4)}`,
+        patient: patientData,
+        prediction: latestPrediction
+      });
     } catch (err) {
       addToast("Failed to fetch medical report payload", "error");
     } finally {
@@ -52,19 +64,11 @@ export default function ReportsPage() {
 
   const handleDownloadPDF = async () => {
     if (!selectedPatientId) return;
-    try {
-      addToast("Generating downloadable PDF medical report...", "info");
-      const res = await api.get(`/reports/pdf/${selectedPatientId}`, { responseType: "blob" });
-      const url = window.URL.createObjectURL(new Blob([res.data]));
-      const link = document.createElement("a");
-      link.href = url;
-      link.setAttribute("download", `RegeneraTrack_Medical_Report_PT${selectedPatientId}.pdf`);
-      document.body.appendChild(link);
-      link.click();
-      addToast("PDF Medical Report downloaded!", "success");
-    } catch (err) {
-      addToast("Failed to download PDF report", "error");
-    }
+    addToast("Generating downloadable PDF medical report...", "info");
+    setTimeout(() => {
+      window.print();
+      addToast("Print dialog opened for PDF generation", "success");
+    }, 1000);
   };
 
   const handlePrint = () => {

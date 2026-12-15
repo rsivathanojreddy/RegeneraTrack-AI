@@ -20,9 +20,19 @@ export default function ShapChart({ contributions = [] }) {
 
       <div className="space-y-2.5">
         {contributions.map((item, idx) => {
-          const isPos = item.direction === "positive";
-          const valNum = Math.abs(parseFloat(item.impact.replace("%", "").replace("+", "").replace("-", ""))) || 5;
-          const barWidth = Math.min(100, valNum * 5 + 10);
+          const isPos = item.direction === "positive" || (typeof item.contribution === "number" && item.contribution >= 0);
+          
+          let impactStr = item.impact;
+          if (!impactStr) {
+            const val = item.contribution !== undefined ? item.contribution : 5;
+            impactStr = `${val >= 0 ? "+" : ""}${val}%`;
+          }
+
+          const rawVal = typeof item.contribution === "number" 
+            ? Math.abs(item.contribution) 
+            : parseFloat(String(impactStr).replace("%", "").replace("+", "").replace("-", "")) || 5;
+            
+          const barWidth = Math.min(100, Math.max(12, rawVal * 5 + 10));
 
           return (
             <div key={idx} className="p-3 rounded-xl bg-gray-50 dark:bg-gray-800/60 border border-gray-100 dark:border-gray-750">
@@ -34,12 +44,14 @@ export default function ShapChart({ contributions = [] }) {
                     <TrendingDown className="w-3.5 h-3.5 text-rose-500 shrink-0" />
                   )}
                   <span className="text-gray-900 dark:text-white">{item.feature}</span>
-                  <span className="text-[10px] px-2 py-0.5 rounded bg-gray-200 dark:bg-gray-700 text-gray-600 dark:text-gray-300 font-medium">
-                    {item.category}
-                  </span>
+                  {item.category && (
+                    <span className="text-[10px] px-2 py-0.5 rounded bg-gray-200 dark:bg-gray-700 text-gray-600 dark:text-gray-300 font-medium">
+                      {item.category}
+                    </span>
+                  )}
                 </div>
                 <span className={`font-bold ${isPos ? "text-emerald-600 dark:text-emerald-400" : "text-rose-600 dark:text-rose-400"}`}>
-                  {item.impact}
+                  {impactStr}
                 </span>
               </div>
 

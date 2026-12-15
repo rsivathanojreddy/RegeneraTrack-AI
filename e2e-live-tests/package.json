@@ -1,0 +1,15 @@
+{
+  "name": "regeneratrack-live-e2e-tests",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Page Object Model Selenium E2E suite testing the live GitHub Pages deployment of RegeneraTrack AI",
+  "scripts": {
+    "test": "node src/reporters/testRunner.js",
+    "verify-reports": "node src/reporters/verifyReports.js"
+  },
+  "dependencies": {
+    "exceljs": "^4.4.0",
+    "selenium-webdriver": "^4.27.0"
+  }
+}

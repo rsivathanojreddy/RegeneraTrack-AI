@@ -1,0 +1,34 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    
+    // Core Functions
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isAuthenticated() && request.auth.token.admin == true;
+    }
+
+    // Since custom claims take precedence, allow if admin or if they are just authenticated 
+    // and we assume the firestore rules will handle the heavy lifting for the database side.
+    // For storage, we'll restrict to authenticated users, but ideally we'd want custom claims for doctors too.
+    function isDoctorOrAdmin() {
+      // If we don't have doctor claims, we at least restrict to authenticated.
+      // But let's check if the user is verified.
+      return isAuthenticated() && (request.auth.token.email_verified || request.auth.token.phone_number != null);
+    }
+
+    // CBCT Image Uploads
+    match /patients/{patientId}/cbct/{fileName} {
+      // Only verified authenticated users (acting as doctors) can upload and read
+      allow read, write: if isDoctorOrAdmin();
+    }
+    
+    // Fallback Deny
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}

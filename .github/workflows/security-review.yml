@@ -1,0 +1,109 @@
+name: Automated Security Review (SAST, DAST, Dependencies)
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+  workflow_dispatch:
+    inputs:
+      target_api_url:
+        description: "Optional live API base URL for non-destructive DAST checks"
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+  security-events: write
+  pull-requests: read
+
+jobs:
+  security-assessment:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Set up Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Auto-Detect Backend Technology Stack
+        id: detect
+        run: |
+          python security-audit/detect_stack.py | tee stack_inventory.json
+          FRAMEWORK=$(python -c "import json; print(json.load(open('stack_inventory.json'))['framework'])")
+          LANGUAGE=$(python -c "import json; print(json.load(open('stack_inventory.json'))['language'])")
+          echo "framework=$FRAMEWORK" >> "$GITHUB_OUTPUT"
+          echo "language=$LANGUAGE" >> "$GITHUB_OUTPUT"
+
+      - name: Install Report & Audit Tools
+        run: |
+          python -m pip install --upgrade pip
+          pip install openpyxl semgrep pip-audit
+
+      - name: Run Semgrep SAST Scan
+        continue-on-error: true
+        run: |
+          mkdir -p "Vulnerability Test Results"
+          semgrep scan --config auto --json --output "Vulnerability Test Results/semgrep.json" . || true
+
+      - name: Run Gitleaks Secret Scan
+        uses: gitleaks/gitleaks-action@v2
+        continue-on-error: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Run Trivy Filesystem & Config Scan
+        uses: aquasecurity/trivy-action@0.28.0
+        continue-on-error: true
+        with:
+          scan-type: "fs"
+          scan-ref: "."
+          format: "json"
+          output: "Vulnerability Test Results/trivy.json"
+
+      - name: GitHub Dependency Review (PRs)
+        if: github.event_name == 'pull_request'
+        uses: actions/dependency-review-action@v4
+        continue-on-error: true
+
+      - name: Run Stack-Specific Dependency Audit
+        continue-on-error: true
+        run: |
+          if [ -f "backend/requirements.txt" ]; then
+            pip-audit -r backend/requirements.txt -f json -o "Vulnerability Test Results/pip-audit.json" || true
+          fi
+          if [ -f "frontend/package-lock.json" ]; then
+            (cd frontend && npm audit --json > "../Vulnerability Test Results/npm-audit.json" || true)
+          fi
+
+      - name: Generate Security Reports & Run Non-Destructive DAST (Gated Only on Critical)
+        env:
+          TARGET_API_URL: ${{ github.event.inputs.target_api_url || secrets.TARGET_API_URL || '' }}
+        run: |
+          python security-audit/generate_reports.py --fail-on-critical
+
+      - name: Publish GitHub Actions Job Summary
+        if: always()
+        run: |
+          echo "### Detected Stack: ${{ steps.detect.outputs.language }} / ${{ steps.detect.outputs.framework }}" >> "$GITHUB_STEP_SUMMARY"
+          if [ -f "Vulnerability Test Results/executive-summary.md" ]; then
+            cat "Vulnerability Test Results/executive-summary.md" >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Upload Security Assessment Artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: vulnerability-test-results
+          path: Vulnerability Test Results/
+          retention-days: 30

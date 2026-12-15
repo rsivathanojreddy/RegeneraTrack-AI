@@ -5,7 +5,7 @@ Handles user registration, login with JWT tokens & role claims,
 profile updates, and password reset workflows.
 """
 
-from datetime import datetime
+from datetime import datetime, timezone
 from fastapi import APIRouter, Depends, HTTPException, status
 from fastapi.security import OAuth2PasswordRequestForm
 from sqlalchemy.orm import Session
@@ -84,7 +84,7 @@ def login(
         )
 
     # Update last login timestamp
-    user.last_login = datetime.utcnow()
+    user.last_login = datetime.now(timezone.utc)  # type: ignore
 
     # Create token
     access_token = create_access_token(data={"sub": user.email, "role": user.role})
@@ -130,7 +130,7 @@ def google_auth(req: GoogleAuthRequest, db: Session = Depends(get_db)):
             status_code=status.HTTP_400_BAD_REQUEST, detail="Account is deactivated"
         )
 
-    user.last_login = datetime.utcnow()
+    user.last_login = datetime.now(timezone.utc)  # type: ignore
     access_token = create_access_token(data={"sub": user.email, "role": user.role})
 
     audit = AuditLog(

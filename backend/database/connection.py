@@ -5,18 +5,34 @@ Configures SQLAlchemy engine and session for database operations.
 Uses SQLite for development and can be switched to PostgreSQL for production.
 """
 
-from sqlalchemy import create_engine
+from sqlalchemy import create_engine, event
 from sqlalchemy.orm import sessionmaker, DeclarativeBase
 
 from config import settings
 
 # Create SQLAlchemy engine
-# For SQLite, connect_args is needed to allow multi-threaded access
+# For SQLite, allow multi-threaded access with extended busy timeout and larger pool for concurrency
 connect_args = {}
+engine_kwargs = {
+    "pool_size": 50,
+    "max_overflow": 100,
+    "pool_timeout": 30,
+    "pool_pre_ping": True,
+}
 if settings.DATABASE_URL.startswith("sqlite"):
     connect_args["check_same_thread"] = False
+    connect_args["timeout"] = 30
 
-engine = create_engine(settings.DATABASE_URL, connect_args=connect_args)
+engine = create_engine(settings.DATABASE_URL, connect_args=connect_args, **engine_kwargs)
+
+if settings.DATABASE_URL.startswith("sqlite"):
+    @event.listens_for(engine, "connect")
+    def _set_sqlite_pragma(dbapi_connection, _connection_record):
+        cursor = dbapi_connection.cursor()
+        cursor.execute("PRAGMA journal_mode=WAL;")
+        cursor.execute("PRAGMA synchronous=NORMAL;")
+        cursor.execute("PRAGMA busy_timeout=30000;")
+        cursor.close()
 
 # Create session factory
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
