@@ -97,6 +97,7 @@ export class RegeneraTrackWebE2ESuite {
       }, true),
       this.def("UIX-004", "UI/UX", "Tablet Responsive", "/login (768x1024)", "Verify Tablet Viewport Alignment & Card Width", "Medium", "Tablet width", "Resize to 768x1024 and verify login card centered", "Card fits tablet width cleanly", async () => {
         await this.mgr.driver.manage().window().setRect({ width: 768, height: 1024 });
+        await this.mgr.waitVisible(By.xpath("//form"));
         const rect = await this.mgr.driver.executeScript("return document.querySelector('form')?.getBoundingClientRect();");
         await this.mgr.driver.manage().window().setRect({ width: 1440, height: 900 });
         assert.ok(rect && rect.width > 200 && rect.width <= 500, `Unexpected card width: ${JSON.stringify(rect)}`);
@@ -721,6 +722,7 @@ export class RegeneraTrackWebE2ESuite {
     return [
       this.def("VAL-001", "Validation", "Login Form", "/login", "Verify HTML5 Required Constraint on Empty Email & Password", "High", "On /login", "Inspect required attribute and checkValidity() on empty form", "checkValidity() returns false", async () => {
         await this.mgr.open("/login");
+        await this.mgr.waitVisible(By.xpath("//form"));
         const valid = await this.mgr.driver.executeScript("return document.querySelector('form').checkValidity();");
         assert.equal(valid, false);
         return "Empty login form blocked by HTML5 required validation";
