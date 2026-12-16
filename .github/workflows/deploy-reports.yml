@@ -72,6 +72,7 @@ jobs:
 
       - name: Archive Latest & Historical Reports & Generate History Index
         run: |
+          (cd appium-tests && npm ci)
           BUILD_DIR="${{ steps.fetch_artifact.outputs.build_dir }}"
           mkdir -p archive-repo
           cd archive-repo

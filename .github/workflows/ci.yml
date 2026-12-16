@@ -116,11 +116,18 @@ jobs:
           VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
           VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
         run: |
-          pip install -r backend/requirements.txt
-          cd frontend
-          npm ci
-          npm run build
-          npx cap sync android
+          {
+            pip install -r backend/requirements.txt &&
+            cd frontend &&
+            npm ci &&
+            npm run build &&
+            npx cap sync android
+          } > /tmp/stage4.log 2>&1 || {
+            cat /tmp/stage4.log
+            MSG=$(tail -n 12 /tmp/stage4.log | tr '\r\n' '  ' | tr -cd 'a-zA-Z0-9 .:_/=-' | tail -c 240)
+            echo "::error::Stage4 failed: $MSG"
+            exit 1
+          }
 
       - name: "🚀 Stage 5: Start FastAPI (Supabase / PostgreSQL) & Vite Servers"
         env:
@@ -263,22 +270,21 @@ jobs:
           VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
           VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
         run: |
-          cd frontend
-          npm ci
-          npm run build
-          npx cap sync android
-          cd android
-          chmod +x gradlew
-          if ! ./gradlew assembleDebug --no-daemon --console=plain > /tmp/gradle.log 2>&1; then
-            cat /tmp/gradle.log
-            ERR_MSG=$(grep -E 'FAILURE:|What went wrong:|> |error:|Exception' /tmp/gradle.log | tr '\r\n' '  ' | tr -cd 'a-zA-Z0-9 .:_/=-' | head -c 250 || true)
-            if [ -z "$ERR_MSG" ]; then
-              ERR_MSG=$(tail -n 15 /tmp/gradle.log | tr '\r\n' '  ' | tr -cd 'a-zA-Z0-9 .:_/=-' | head -c 250 || true)
-            fi
-            echo "::error::Gradle build failed: $ERR_MSG"
+          {
+            cd frontend &&
+            npm ci &&
+            npm run build &&
+            npx cap sync android &&
+            cd android &&
+            chmod +x gradlew &&
+            ./gradlew assembleDebug --no-daemon --console=plain &&
+            cp app/build/outputs/apk/debug/app-debug.apk ../../RegeneraTrack-AI.apk
+          } > /tmp/apk_build.log 2>&1 || {
+            cat /tmp/apk_build.log
+            MSG=$(tail -n 15 /tmp/apk_build.log | tr '\r\n' '  ' | tr -cd 'a-zA-Z0-9 .:_/=-' | tail -c 250)
+            echo "::error::APK build failed: $MSG"
             exit 1
-          fi
-          cp app/build/outputs/apk/debug/app-debug.apk ../../RegeneraTrack-AI.apk
+          }
 
       - name: Run Appium Report Self-Test & API/APK Validation Suite
         working-directory: appium-tests
