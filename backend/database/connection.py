@@ -70,6 +70,7 @@ def init_db():
     Initialize the database by creating all tables and applying lightweight migrations.
     Demo seeding runs only when explicitly opted in via DEBUG=True and SEED_DEMO_DATA=true.
     """
+    import database.models  # noqa: F401 - ensure all ORM tables are registered before create_all
     Base.metadata.create_all(bind=engine)
     try:
         inspector = inspect(engine)

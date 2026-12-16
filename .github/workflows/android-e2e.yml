@@ -76,7 +76,11 @@ jobs:
           java-version: "21"
 
       - name: Setup Android Environment
-        uses: android-actions/setup-android@v3
+        run: |
+          echo "Using preinstalled ANDROID_HOME=${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          if [ -n "$ANDROID_HOME" ] && [ -d "$ANDROID_HOME/cmdline-tools/latest/bin" ]; then
+            yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null 2>&1 || true
+          fi
 
       - name: Build Frontend & Android Debug APK
         env:

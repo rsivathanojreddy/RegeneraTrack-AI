@@ -7,8 +7,10 @@ biomarker recording, CBCT upload, AI prediction engine, analytics, settings, and
 
 import os
 from fastapi.testclient import TestClient
+from sqlalchemy import inspect
+from config import settings
 from main import app
-from database.connection import init_db
+from database.connection import init_db, engine
 
 # Initialize test client
 client = TestClient(app)
@@ -16,14 +18,19 @@ client = TestClient(app)
 
 def test_full_backend_workflow():
     print("=== Step 1: Initialize Database ===")
-    if os.path.exists("./regeneratrack.db"):
+    if settings.DATABASE_URL.startswith("sqlite") and os.path.exists("./regeneratrack.db"):
         try:
             os.remove("./regeneratrack.db")
         except Exception:
             pass
     init_db()
-    assert os.path.exists("./regeneratrack.db"), "Database file should exist"
-    print("[OK] SQLite Database initialized successfully!")
+    if settings.DATABASE_URL.startswith("sqlite"):
+        assert os.path.exists("./regeneratrack.db"), "Database file should exist"
+        print("[OK] SQLite Database initialized successfully!")
+    else:
+        tables = inspect(engine).get_table_names()
+        assert "users" in tables and "patients" in tables, f"Expected tables in PostgreSQL/Supabase, got {tables}"
+        print(f"[OK] PostgreSQL/Supabase Database initialized successfully ({len(tables)} tables)!")
 
 
     print("\n=== Step 2: Health Check ===")

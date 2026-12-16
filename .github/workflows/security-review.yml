@@ -63,13 +63,11 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Run Trivy Filesystem & Config Scan
-        uses: aquasecurity/trivy-action@0.28.0
         continue-on-error: true
-        with:
-          scan-type: "fs"
-          scan-ref: "."
-          format: "json"
-          output: "Vulnerability Test Results/trivy.json"
+        run: |
+          mkdir -p "Vulnerability Test Results"
+          curl -sfL https://raw.githubusercontent.com/aquasecurity/trivy/main/contrib/install.sh | sudo sh -s -- -b /usr/local/bin
+          trivy fs --format json --output "Vulnerability Test Results/trivy.json" . || true
 
       - name: GitHub Dependency Review (PRs)
         if: github.event_name == 'pull_request'

@@ -910,17 +910,18 @@ export class RegeneraTrackWebE2ESuite {
         assert.ok(html.includes('<div id="root">'));
         return `FastAPI served SPA (${html.length} chars)`;
       }),
-      this.def("DEP-005", "Deployable Status", "Backend Suite", "backend/test_backend.py", "Verify Complete Backend Integration Test Suite Passes", "Critical", "Backend venv present", "Run python test_backend.py", "All 10 backend integration steps pass", async () => {
-        const py = path.join(PROJECT_ROOT, "backend/venv/Scripts/python.exe");
+      this.def("DEP-005", "Deployable Status", "Backend Suite", "backend/test_backend.py", "Verify Complete Backend Integration Test Suite Passes", "Critical", "Backend Python environment present", "Run python test_backend.py", "All 10 backend integration steps pass", async () => {
+        const py = this.resolvePythonBin();
         const out = execFileSync(py, ["test_backend.py"], { cwd: path.join(PROJECT_ROOT, "backend"), encoding: "utf-8", timeout: 60000 });
         assert.ok(out.includes("ALL BACKEND VERIFICATION TESTS PASSED PERFECTLY"));
         return "All 10 backend integration tests passed";
       }),
-      this.def("DEP-006", "Deployable Status", "Python Deps", "backend/requirements.txt", "Verify Backend Dependency Manifest & Virtualenv", "High", "Repo files", "Check backend/requirements.txt & venv python", "Requirements file non-empty and venv executable exists", async () => {
+      this.def("DEP-006", "Deployable Status", "Python Deps", "backend/requirements.txt", "Verify Backend Dependency Manifest & Python Runtime", "High", "Repo files", "Check backend/requirements.txt & resolved Python interpreter", "Requirements file non-empty and Python runtime resolves", async () => {
         const req = fs.readFileSync(path.join(PROJECT_ROOT, "backend/requirements.txt"), "utf-8");
         assert.ok(req.includes("fastapi") && req.includes("uvicorn") && req.includes("openpyxl"));
-        assert.equal(fs.existsSync(path.join(PROJECT_ROOT, "backend/venv/Scripts/python.exe")), true);
-        return "requirements.txt & backend venv verified";
+        const py = this.resolvePythonBin();
+        const ver = execFileSync(py, ["--version"], { encoding: "utf-8", timeout: 10000 }).trim();
+        return `requirements.txt & ${ver} verified`;
       }),
       this.def("DEP-007", "Deployable Status", "Env Templates", ".env.example", "Verify Root & Backend Environment Example Templates", "Medium", "Repo files", "Check .env.example and backend/.env.example", "Both templates present with documented variables", async () => {
         const rootEnv = fs.readFileSync(path.join(PROJECT_ROOT, ".env.example"), "utf-8");
@@ -1002,8 +1003,17 @@ export class RegeneraTrackWebE2ESuite {
     return { status: resp.status, ok: resp.ok, text, json };
   }
 
+  resolvePythonBin() {
+    if (process.env.PYTHON_BIN) return process.env.PYTHON_BIN;
+    const winVenv = path.join(PROJECT_ROOT, "backend/venv/Scripts/python.exe");
+    if (fs.existsSync(winVenv)) return winVenv;
+    const unixVenv = path.join(PROJECT_ROOT, "backend/venv/bin/python");
+    if (fs.existsSync(unixVenv)) return unixVenv;
+    return process.platform === "win32" ? "python" : "python3";
+  }
+
   runBackendPython(inlineCode) {
-    const py = path.join(PROJECT_ROOT, "backend/venv/Scripts/python.exe");
+    const py = this.resolvePythonBin();
     const out = execFileSync(py, ["-c", inlineCode], {
       cwd: path.join(PROJECT_ROOT, "backend"),
       encoding: "utf-8",
