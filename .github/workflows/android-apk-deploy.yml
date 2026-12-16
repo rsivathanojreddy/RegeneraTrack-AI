@@ -1,0 +1,83 @@
+name: Build & Deploy Android APK
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: android-apk-deploy-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build-and-deploy-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "npm"
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Setup Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: "temurin"
+          java-version: "21"
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Build Capacitor Web Assets & Android APK
+        working-directory: frontend
+        env:
+          VITE_BASE_PATH: /
+          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
+        run: |
+          npm ci
+          npm run build
+          npx cap sync android
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+          cp app/build/outputs/apk/debug/app-debug.apk ../../RegeneraTrack-AI.apk
+
+      - name: Upload APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: RegeneraTrack-AI-Android-APK
+          path: RegeneraTrack-AI.apk
+          retention-days: 90
+
+      - name: Publish APK to GitHub Release (latest-android-apk)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="latest-android-apk"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" RegeneraTrack-AI.apk --clobber
+          else
+            gh release create "$TAG" RegeneraTrack-AI.apk \
+              --title "RegeneraTrack AI — Latest Android APK" \
+              --notes "Automated debug APK build from commit ${{ github.sha }} (build #${{ github.run_number }})."
+          fi
+
+      - name: Publish Download Summary
+        run: |
+          APK_URL="https://github.com/${{ github.repository }}/releases/download/latest-android-apk/RegeneraTrack-AI.apk"
+          {
+            echo "# Android APK Deployment"
+            echo ""
+            echo "- **APK File:** \`RegeneraTrack-AI.apk\`"
+            echo "- **Application ID:** \`com.example.regeneratrackai\`"
+            echo "- **Build Number:** ${{ github.run_number }}"
+            echo "- **Direct Download URL:** $APK_URL"
+          } >> "$GITHUB_STEP_SUMMARY"

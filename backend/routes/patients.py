@@ -11,9 +11,9 @@ from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.orm import Session
 
 from database.connection import get_db
-from database.models import Patient, AuditLog
+from database.models import Patient, AuditLog, User
 from models.schemas import PatientCreate, PatientResponse
-from utils.security import get_current_user
+from utils.security import get_current_user, require_role, verify_patient_access
 
 router = APIRouter()
 
@@ -35,12 +35,16 @@ def list_patients(
     skip: int = Query(0, ge=0),
     limit: int = Query(100, ge=1, le=500),
     db: Session = Depends(get_db),
-    _: dict = Depends(get_current_user),
+    current_user: User = Depends(get_current_user),
 ):
     """
     Retrieve list of patients with search, filtering, and pagination.
     """
     query = db.query(Patient)
+    if current_user.role not in ("admin", "researcher"):
+        query = query.filter(
+            (Patient.owner_id == current_user.id) | (Patient.owner_id.is_(None))
+        )
 
     if search:
         search_filter = f"%{search}%"
@@ -63,7 +67,7 @@ def list_patients(
 def create_patient(
     patient_in: PatientCreate,
     db: Session = Depends(get_db),
-    current_user: dict = Depends(get_current_user),
+    current_user: User = Depends(require_role(["doctor", "admin"])),
 ):
     """
     Register a new patient with auto-generated ID, duplicate check, and lifestyle metrics.
@@ -90,6 +94,7 @@ def create_patient(
 
     patient = Patient(
         patient_id=patient_id,
+        owner_id=current_user.id,
         full_name=patient_in.full_name,
         age=patient_in.age,
         gender=patient_in.gender,
@@ -122,7 +127,7 @@ def create_patient(
 
 @router.get("/{id}", response_model=PatientResponse)
 def get_patient(
-    id: int, db: Session = Depends(get_db), _: dict = Depends(get_current_user)
+    id: int, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)
 ):
     """
     Retrieve single patient details by primary key ID.
@@ -132,6 +137,8 @@ def get_patient(
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND, detail="Patient not found"
         )
+    if current_user.role != "researcher":
+        verify_patient_access(patient, current_user)
     return patient
 
 
@@ -140,7 +147,7 @@ def update_patient(
     id: int,
     patient_in: PatientCreate,
     db: Session = Depends(get_db),
-    current_user: dict = Depends(get_current_user),
+    current_user: User = Depends(require_role(["doctor", "admin"])),
 ):
     """
     Update patient demographics or medical history.
@@ -150,6 +157,7 @@ def update_patient(
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND, detail="Patient not found"
         )
+    verify_patient_access(patient, current_user)
 
     for field, value in patient_in.model_dump(exclude_unset=True).items():
         if field != "patient_id":  # Keep original patient ID
@@ -171,7 +179,9 @@ def update_patient(
 
 @router.delete("/{id}", status_code=status.HTTP_204_NO_CONTENT)
 def delete_patient(
-    id: int, db: Session = Depends(get_db), current_user: dict = Depends(get_current_user)
+    id: int,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(require_role(["doctor", "admin"])),
 ):
     """
     Delete a patient record and associated data.
@@ -181,6 +191,7 @@ def delete_patient(
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND, detail="Patient not found"
         )
+    verify_patient_access(patient, current_user)
 
     pid = patient.patient_id
     db.delete(patient)

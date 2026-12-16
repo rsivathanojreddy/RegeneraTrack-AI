@@ -49,9 +49,19 @@ jobs:
         working-directory: frontend
         env:
           VITE_BASE_PATH: /${{ github.event.repository.name }}/
+          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
         run: |
           npm run build
           cp dist/index.html dist/404.html
+
+      - name: Preserve Hosted Appium Reports Archive
+        run: |
+          if git ls-remote --exit-code --heads origin reports-archive >/dev/null 2>&1; then
+            git fetch --depth=1 origin reports-archive
+            mkdir -p frontend/dist
+            git archive origin/reports-archive reports | tar -x -C frontend/dist || true
+          fi
 
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5

@@ -118,13 +118,13 @@ export class LiveGitHubPagesE2ESuite {
         });
         return `Registered patient -> ${nextRoute}`;
       }, true),
-      this.def("LIVE-013", "Clinical Pipeline", "/upload-cbct -> /biomarkers", "Execute CBCT Upload, Clinical Data & Biomarkers Flow", async () => {
+      this.def("LIVE-013", "Clinical Pipeline", "/upload-cbct -> /prediction", "Execute CBCT Defect Analysis & Optional Clinical/Biomarker Entry", async () => {
         this.requireAuth();
         const png = createSampleCbctFile(os.tmpdir());
         await this.uploadCbctPage.uploadScanAndProceed(png);
         await this.clinicalPage.submitMeasurements();
         await this.biomarkersPage.submitAssays();
-        return "Completed CBCT -> Clinical -> Biomarkers pipeline on live site";
+        return "Completed CBCT Defect Analysis -> Clinical -> Biomarkers pipeline on live site";
       }, true),
       this.def("LIVE-014", "AI Prediction & Reports", "/prediction -> /reports", "Execute AI Inference, Verify Result & Open Report Hub", async () => {
         this.requireAuth();

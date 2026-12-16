@@ -187,18 +187,6 @@ export default function PredictionPage() {
 
   return (
     <div className="max-w-3xl mx-auto space-y-6">
-      <div className="p-4 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 shadow-sm">
-        <div className="flex items-start gap-2">
-          <ShieldCheck className="w-5 h-5 text-amber-600 mt-0.5" />
-          <div>
-            <h3 className="text-sm font-bold">Research/Educational Prototype (Demo Mode)</h3>
-            <p className="text-xs mt-1">
-              The AI models demonstrated below are strictly for conceptual purposes. Predictions generated are rule-based mock responses and have <strong>not been clinically validated</strong>. This tool is not intended for active clinical decision-making.
-            </p>
-          </div>
-        </div>
-      </div>
-
       <div>
         <h2 className="text-xl font-bold text-gray-900 dark:text-white">Multimodal AI Prediction Engine</h2>
         <p className="text-xs text-gray-500">

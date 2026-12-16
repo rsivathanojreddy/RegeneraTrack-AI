@@ -3,12 +3,12 @@ import { BasePage } from "../core/basePage.js";
 
 export class DashboardPage extends BasePage {
   locators = {
-    fusionBanner: By.xpath("//*[contains(., 'RegeneraTrack Hybrid Fusion Engine v2.5 Active')]"),
-    heading: By.xpath("//*[contains(., 'Periodontal Regeneration AI Predictor')]"),
-    totalPatientsCard: By.xpath("//*[contains(., 'Total Patients')]"),
-    successRateCard: By.xpath("//*[contains(., 'Avg Success Rate')]"),
-    predictionsCard: By.xpath("//*[contains(., 'Total Predictions')]"),
-    launchPipelineBtn: By.xpath("//button[contains(., 'Launch Prediction Pipeline')]"),
+    fusionBanner: By.xpath("//h2[contains(., 'Surgical worklist')]"),
+    heading: By.xpath("//h1[contains(., 'Good')]"),
+    totalPatientsCard: By.xpath("//*[contains(., 'Awaiting baseline data')]"),
+    successRateCard: By.xpath("//*[contains(., 'Mean predicted success')]"),
+    predictionsCard: By.xpath("//*[contains(., 'Predictions this month')]"),
+    launchPipelineBtn: By.xpath("//button[contains(., 'New case')]"),
   };
 
   async verifyDashboardLoaded() {
@@ -21,14 +21,14 @@ export class DashboardPage extends BasePage {
 
   async clickLaunchPipeline() {
     await this.click(this.locators.launchPipelineBtn);
-    await this.waitUrlContains("/prediction");
+    await this.waitUrlContains("/patients/register");
   }
 }
 
 export class SidebarComponent extends BasePage {
   locators = {
     themeToggleBtn: By.xpath("//button[@title='Toggle Light / Dark Mode']"),
-    logoutBtn: By.xpath("//button[contains(., 'Logout Session')]"),
+    logoutBtn: By.xpath("//button[@title='Logout Session']"),
   };
 
   async toggleTheme() {

@@ -225,7 +225,7 @@ def run_sast_checks(repo_root: Path) -> List[Dict[str, Any]]:
     if settings_py.exists():
         txt = settings_py.read_text(encoding="utf-8", errors="ignore")
         ln = _find_line(txt, r"def get_settings")
-        if "get_current_user" not in txt.splitlines()[max(0, ln - 2) : ln + 6]:
+        if "get_current_user" not in "\n".join(txt.splitlines()[max(0, ln - 2) : ln + 6]):
             add(
                 "SEC-012", "Medium", "Unauthenticated Access to System Settings",
                 f"backend/routes/settings.py:{ln}", "GET /api/settings/",

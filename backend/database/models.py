@@ -53,6 +53,7 @@ class Patient(Base):
 
     id = Column(Integer, primary_key=True, index=True, autoincrement=True)
     patient_id = Column(String(50), unique=True, index=True, nullable=False)  # PT-2026-XXXX
+    owner_id = Column(Integer, ForeignKey("users.id"), nullable=True, index=True)
     full_name = Column(String(255), nullable=False)
     age = Column(Integer, nullable=False)
     gender = Column(String(20), nullable=False)

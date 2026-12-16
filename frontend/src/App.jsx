@@ -1,6 +1,8 @@
+import { useState } from "react";
 import { BrowserRouter, Routes, Route, Navigate, useLocation } from "react-router-dom";
 import { AuthProvider, useAuth } from "./context/AuthContext";
 import { ToastProvider } from "./context/ToastContext";
+import { ThemeProvider } from "./context/ThemeContext";
 
 import Layout from "./components/Layout";
 import LoginPage from "./pages/LoginPage";
@@ -16,7 +18,9 @@ import ReportsPage from "./pages/ReportsPage";
 import HistoryPage from "./pages/HistoryPage";
 import AnalyticsPage from "./pages/AnalyticsPage";
 import SettingsPage from "./pages/SettingsPage";
+import ProfilePage from "./pages/ProfilePage";
 import AdminPage from "./pages/AdminPage";
+import SimulatorPage from "./pages/SimulatorPage";
 import { ShieldAlert } from "lucide-react";
 
 // Base Guard: Must be authenticated
@@ -34,23 +38,70 @@ function RequireAuth({ children }) {
 
 // Verification Guard: Must have verified email or phone
 function RequireVerified({ children }) {
-  const { isEmailVerified } = useAuth();
+  const { isEmailVerified, user, resendEmailVerification, refreshVerificationStatus, logout } = useAuth();
+  const [sending, setSending] = useState(false);
+  const [checking, setChecking] = useState(false);
+  const [notice, setNotice] = useState("");
 
   if (!isEmailVerified) {
+    const handleResend = async () => {
+      setSending(true);
+      const res = await resendEmailVerification();
+      setNotice(res.success ? res.message : res.error);
+      setSending(false);
+    };
+
+    const handleRefresh = async () => {
+      setChecking(true);
+      const ok = await refreshVerificationStatus();
+      if (!ok) {
+        setNotice("Email is not verified yet. Please click the link sent to your inbox (and check Spam/Junk).");
+      }
+      setChecking(false);
+    };
+
+    const handleBackToLogin = async () => {
+      await logout();
+    };
+
     return (
-      <div className="min-h-screen flex items-center justify-center bg-slate-900 text-white p-6 text-center">
-        <div className="max-w-md w-full p-8 bg-slate-800 rounded-3xl shadow-xl space-y-4">
-          <ShieldAlert className="w-12 h-12 text-amber-500 mx-auto" />
-          <h2 className="text-xl font-bold">Verification Required</h2>
-          <p className="text-sm text-slate-400">
-            You must verify your email address to access the clinical platform. Please check your inbox for the verification link.
+      <div className="min-h-screen flex items-center justify-center bg-[#0B1F33] text-white p-6 text-center">
+        <div className="max-w-md w-full p-8 bg-[#122942] border border-white/10 rounded-2xl shadow-xl space-y-4">
+          <ShieldAlert className="w-12 h-12 text-amber-400 mx-auto" />
+          <h2 className="text-xl font-bold">Verify your email address</h2>
+          <p className="text-sm text-slate-300 leading-relaxed">
+            A verification link was sent to <strong>{user?.email}</strong>. Click the link in your inbox (or Spam folder) to activate your workspace.
           </p>
-          <button 
-            onClick={() => window.location.href = "/login"}
-            className="px-6 py-2 bg-blue-600 hover:bg-blue-500 text-white rounded-xl text-sm font-semibold mt-4 transition-colors"
-          >
-            Back to Login
-          </button>
+          {notice && (
+            <div className="p-3 rounded-lg bg-[#0D7A83]/20 border border-teal-400/30 text-teal-200 text-xs">
+              {notice}
+            </div>
+          )}
+          <div className="flex flex-col gap-2.5 pt-2">
+            <button
+              type="button"
+              disabled={checking}
+              onClick={handleRefresh}
+              className="w-full px-5 py-2.5 bg-[#0D7A83] hover:bg-[#0A636B] text-white rounded-lg text-sm font-semibold transition-colors disabled:opacity-60"
+            >
+              {checking ? "Checking..." : "I've verified my email — Continue"}
+            </button>
+            <button
+              type="button"
+              disabled={sending}
+              onClick={handleResend}
+              className="w-full px-5 py-2.5 bg-white/10 hover:bg-white/15 text-white rounded-lg text-sm font-semibold transition-colors disabled:opacity-60"
+            >
+              {sending ? "Sending..." : "Resend verification email"}
+            </button>
+            <button
+              type="button"
+              onClick={handleBackToLogin}
+              className="px-4 py-2 text-slate-400 hover:text-white text-xs font-medium mt-1 transition-colors"
+            >
+              Sign out &amp; return to login
+            </button>
+          </div>
         </div>
       </div>
     );
@@ -76,9 +127,10 @@ function RequireRole({ role: requiredRole, children }) {
 
 export default function App() {
   return (
-    <AuthProvider>
-      <ToastProvider>
-        <BrowserRouter basename={import.meta.env.BASE_URL}>
+    <ThemeProvider>
+      <AuthProvider>
+        <ToastProvider>
+          <BrowserRouter basename={import.meta.env.BASE_URL}>
           <Routes>
             <Route path="/login" element={<LoginPage />} />
 
@@ -99,10 +151,12 @@ export default function App() {
               <Route path="/clinical-data" element={<RequireRole role="doctor"><ClinicalDataPage /></RequireRole>} />
               <Route path="/biomarkers" element={<RequireRole role="doctor"><BiomarkersPage /></RequireRole>} />
               <Route path="/prediction" element={<RequireRole role="doctor"><PredictionPage /></RequireRole>} />
+              <Route path="/simulator" element={<RequireRole role="doctor"><SimulatorPage /></RequireRole>} />
               <Route path="/result" element={<ResultPage />} />
               <Route path="/reports" element={<ReportsPage />} />
               <Route path="/history" element={<HistoryPage />} />
               <Route path="/analytics" element={<RequireRole role="researcher"><AnalyticsPage /></RequireRole>} />
+              <Route path="/profile" element={<ProfilePage />} />
               <Route path="/settings" element={<SettingsPage />} />
               <Route path="/admin" element={<RequireRole role="admin"><AdminPage /></RequireRole>} />
             </Route>
@@ -113,5 +167,6 @@ export default function App() {
         </BrowserRouter>
       </ToastProvider>
     </AuthProvider>
+    </ThemeProvider>
   );
 }

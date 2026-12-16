@@ -1,0 +1,138 @@
+name: Deploy Appium Reports to GitHub Pages
+
+on:
+  workflow_run:
+    workflows: [ "Android Appium E2E Tests" ]
+    types: [ completed ]
+    branches: [ main, master ]
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: "Optional Android Appium E2E workflow run ID to publish"
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+  actions: read
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+
+jobs:
+  publish-reports:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Download Appium Test Results Artifact
+        id: fetch_artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p staged-results
+          TARGET_RUN_ID="${{ github.event.workflow_run.id || github.event.inputs.run_id }}"
+          if [ -n "$TARGET_RUN_ID" ] && gh run download "$TARGET_RUN_ID" -n android-appium-results -D staged-results; then
+            echo "artifact_loaded=true" >> "$GITHUB_OUTPUT"
+            BUILD_NUM="${{ github.event.workflow_run.run_number || github.run_number }}"
+          else
+            echo "No Appium artifact found; generating baseline offline audit bundle..."
+            cd appium-tests && npm ci
+            BUILD_NUMBER="${{ github.run_number }}" \
+            PAGES_BASE_URL="https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}" \
+            TEST_RESULTS_DIR="../staged-results" \
+            npm run audit:offline || true
+            BUILD_NUM="${{ github.run_number }}"
+            echo "artifact_loaded=false" >> "$GITHUB_OUTPUT"
+          fi
+          printf -v BUILD_PAD "build-%03d" "$BUILD_NUM"
+          echo "build_dir=$BUILD_PAD" >> "$GITHUB_OUTPUT"
+          echo "build_num=$BUILD_NUM" >> "$GITHUB_OUTPUT"
+
+      - name: Build Frontend for Combined GitHub Pages Site
+        working-directory: frontend
+        env:
+          VITE_BASE_PATH: /${{ github.event.repository.name }}/
+          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
+        run: |
+          npm ci
+          npm run build
+          cp dist/index.html dist/404.html
+
+      - name: Archive Latest & Historical Reports & Generate History Index
+        run: |
+          BUILD_DIR="${{ steps.fetch_artifact.outputs.build_dir }}"
+          mkdir -p archive-repo
+          cd archive-repo
+          git init
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git remote add origin "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git"
+
+          if git ls-remote --exit-code --heads origin reports-archive >/dev/null 2>&1; then
+            git fetch --depth=1 origin reports-archive
+            git checkout -b reports-archive origin/reports-archive
+          else
+            git checkout --orphan reports-archive
+          fi
+
+          mkdir -p reports/latest "reports/history/$BUILD_DIR"
+          rm -rf reports/latest/*
+          cp -r ../staged-results/HTML/* reports/latest/ 2>/dev/null || true
+          cp -r ../staged-results/HTML/* "reports/history/$BUILD_DIR/" 2>/dev/null || true
+
+          node ../appium-tests/src/publishReport.js --pages-index reports
+
+          git add reports
+          if ! git diff --cached --quiet; then
+            git commit -m "Publish Android Appium report $BUILD_DIR"
+            git push origin HEAD:reports-archive
+          fi
+
+          mkdir -p ../frontend/dist/reports
+          cp -r reports/* ../frontend/dist/reports/
+
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload GitHub Pages Artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: frontend/dist
+
+      - name: Deploy Reports & Site to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
+
+      - name: Publish Live Report URL Summary
+        if: always()
+        run: |
+          REPORT_URL="https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/reports/latest/execution-report.html"
+          if [ -f "staged-results/Summary/summary.md" ]; then
+            cat staged-results/Summary/summary.md >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "# Android Appium Test Summary" >> "$GITHUB_STEP_SUMMARY"
+            echo "" >> "$GITHUB_STEP_SUMMARY"
+            echo "Build Number: ${{ steps.fetch_artifact.outputs.build_num }}" >> "$GITHUB_STEP_SUMMARY"
+          fi
+          {
+            echo ""
+            echo "Live Report URL:"
+            echo "$REPORT_URL"
+            echo ""
+            echo "Build History Index:"
+            echo "https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/reports/index.html"
+          } >> "$GITHUB_STEP_SUMMARY"

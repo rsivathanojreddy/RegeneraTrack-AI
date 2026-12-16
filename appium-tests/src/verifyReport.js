@@ -7,6 +7,7 @@ import { loadConfig } from "./config.js";
 import { AndroidAppiumManager, ensureSampleCbctPng } from "./driverManager.js";
 import { RegeneraTrackAndroidE2ESuite } from "./e2eSuite.js";
 import { generateExcelAnalysisReport } from "./excelReport.js";
+import { generateTestResultsBundle, writePagesHistoryIndex } from "./publishReport.js";
 
 async function main() {
   const cfg = loadConfig();
@@ -58,12 +59,43 @@ async function main() {
     );
     assert.equal(summary.total, cases.length);
     assert.equal(fs.existsSync(jsonPath), true);
+
+    const testResultsDir = path.join(tmpDir, "Test Results");
+    const metadata = {
+      reportTitle: "RegeneraTrack AI — Appium Report Verification",
+      environment: { "Execution Mode": "REPORT_GENERATOR_SELF_TEST" },
+    };
+    const published = await generateTestResultsBundle({
+      results: sampleResults,
+      summary,
+      metadata,
+      xlsxPath,
+      testResultsDir,
+      buildNumber: "001",
+      pagesBaseUrl: cfg.pagesBaseUrl,
+    });
+
+    assert.equal(fs.existsSync(published.excelPath), true, "Missing Automation_Test_Report.xlsx");
+    assert.equal(fs.existsSync(published.htmlPath), true, "Missing execution-report.html");
+    assert.equal(fs.existsSync(published.summaryPath), true, "Missing summary.md");
+    assert.equal(fs.existsSync(published.logPath), true, "Missing appium-execution.log");
+
+    const htmlBody = fs.readFileSync(published.htmlPath, "utf-8");
+    assert.ok(htmlBody.includes("RegeneraTrack AI — Android Appium E2E Report"));
+    const mdBody = fs.readFileSync(published.summaryPath, "utf-8");
+    assert.ok(mdBody.includes("# Android Appium Test Summary"));
+    assert.ok(mdBody.includes("/reports/latest/execution-report.html"));
+
+    const pagesReportsDir = path.join(tmpDir, "pages-reports");
+    fs.mkdirSync(path.join(pagesReportsDir, "history", "build-001"), { recursive: true });
+    const indexPath = writePagesHistoryIndex(pagesReportsDir);
+    assert.equal(fs.existsSync(indexPath), true);
   } finally {
     fs.rmSync(tmpDir, { recursive: true, force: true });
   }
 
   console.log(`[OK] Verified ${cases.length} unique Appium test cases across all 5 categories`);
-  console.log("[OK] Verified 5-sheet ExcelJS Analysis Workbook + JSON summary generation");
+  console.log("[OK] Verified 5-sheet ExcelJS Analysis Workbook, HTML execution report, Markdown summary, and Pages index");
 }
 
 main().catch((err) => {

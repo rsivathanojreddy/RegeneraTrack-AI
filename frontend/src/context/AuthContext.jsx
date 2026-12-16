@@ -8,7 +8,10 @@ import {
   updateProfile,
   sendEmailVerification,
   RecaptchaVerifier,
-  signInWithPhoneNumber
+  signInWithPhoneNumber,
+  EmailAuthProvider,
+  reauthenticateWithCredential,
+  updatePassword,
 } from "firebase/auth";
 import { auth, signInWithGooglePopup, db } from "../services/firebase";
 import { doc, getDoc, setDoc } from "firebase/firestore";
@@ -53,6 +56,14 @@ export const AuthProvider = ({ children }) => {
             });
           }
 
+          const userDocData = userDocSnap.exists() ? userDocSnap.data() : {};
+          let localExtras = {};
+          try {
+            localExtras = JSON.parse(localStorage.getItem(`profile_extras_${firebaseUser.uid}`) || "{}");
+          } catch {
+            localExtras = {};
+          }
+
           // Strict role assignment: frontend cannot escalate to admin without the backend claim
           let assignedRole = firestoreRole;
           if (firestoreRole === "admin" && !isAdminClaim) {
@@ -66,20 +77,48 @@ export const AuthProvider = ({ children }) => {
             uid: firebaseUser.uid,
             email: firebaseUser.email,
             phoneNumber: firebaseUser.phoneNumber,
-            displayName: firebaseUser.displayName || firebaseUser.email || firebaseUser.phoneNumber,
-            photoURL: firebaseUser.photoURL,
+            displayName: localExtras.displayName || userDocData.displayName || firebaseUser.displayName || firebaseUser.email || firebaseUser.phoneNumber,
+            photoURL: localExtras.photoURL || userDocData.photoURL || firebaseUser.photoURL || "",
             role: assignedRole,
-            emailVerified: firebaseUser.emailVerified
+            emailVerified: firebaseUser.emailVerified,
+            providers: firebaseUser.providerData?.map((p) => p.providerId) || [],
+            createdAt: firebaseUser.metadata?.creationTime || userDocData.createdAt || "",
+            lastLoginAt: firebaseUser.metadata?.lastSignInTime || userDocData.lastLoginAt || "",
+            specialty: localExtras.specialty ?? userDocData.specialty ?? "Periodontology & Implantology",
+            institution: localExtras.institution ?? userDocData.institution ?? "Demo Dental Institute",
+            licenseNumber: localExtras.licenseNumber ?? userDocData.licenseNumber ?? "",
+            phone: localExtras.phone ?? userDocData.phone ?? firebaseUser.phoneNumber ?? "",
+            bio: localExtras.bio ?? userDocData.bio ?? "",
+            defaultProtocol: localExtras.defaultProtocol ?? userDocData.defaultProtocol ?? "EMD + Xenograft (MIMS)",
+            notificationsEnabled: localExtras.notificationsEnabled ?? userDocData.notificationsEnabled ?? true,
           });
         } catch (error) {
           console.error("Failed to fetch user profile/claims:", error);
+          let localExtras = {};
+          try {
+            localExtras = JSON.parse(localStorage.getItem(`profile_extras_${firebaseUser.uid}`) || "{}");
+          } catch {
+            localExtras = {};
+          }
           // Still log them in with least-privilege role
           setUser({
             uid: firebaseUser.uid,
             email: firebaseUser.email,
-            displayName: firebaseUser.displayName || firebaseUser.email,
+            phoneNumber: firebaseUser.phoneNumber,
+            displayName: localExtras.displayName || firebaseUser.displayName || firebaseUser.email,
+            photoURL: localExtras.photoURL || firebaseUser.photoURL || "",
             role: "doctor",
-            emailVerified: firebaseUser.emailVerified
+            emailVerified: firebaseUser.emailVerified,
+            providers: firebaseUser.providerData?.map((p) => p.providerId) || [],
+            createdAt: firebaseUser.metadata?.creationTime || "",
+            lastLoginAt: firebaseUser.metadata?.lastSignInTime || "",
+            specialty: localExtras.specialty || "Periodontology & Implantology",
+            institution: localExtras.institution || "Demo Dental Institute",
+            licenseNumber: localExtras.licenseNumber || "",
+            phone: localExtras.phone || firebaseUser.phoneNumber || "",
+            bio: localExtras.bio || "",
+            defaultProtocol: localExtras.defaultProtocol || "EMD + Xenograft (MIMS)",
+            notificationsEnabled: localExtras.notificationsEnabled ?? true,
           });
         }
       } else {
@@ -109,42 +148,65 @@ export const AuthProvider = ({ children }) => {
 
   const register = async (email, password, fullName, requestedRole = "doctor") => {
     try {
-      // Prevent frontend admin registration attempt
       const safeRole = requestedRole === "admin" ? "doctor" : requestedRole;
+      const cleanEmail = email.trim();
+      const userCredential = await createUserWithEmailAndPassword(auth, cleanEmail, password);
+      const createdUser = userCredential.user;
 
-      const userCredential = await createUserWithEmailAndPassword(auth, email, password);
-      const user = userCredential.user;
-      
-      // Update profile name
-      await updateProfile(user, { displayName: fullName });
+      if (fullName?.trim()) {
+        await updateProfile(createdUser, { displayName: fullName.trim() });
+      }
 
-      // Send Verification Email
-      await sendEmailVerification(user);
+      // Send verification email with continue URL fallback if domain isn't whitelisted yet
+      const continueUrl = `${window.location.origin}${import.meta.env.BASE_URL || "/"}login`;
+      try {
+        await sendEmailVerification(createdUser, { url: continueUrl, handleCodeInApp: false });
+      } catch (verErr) {
+        if (
+          verErr?.code === "auth/unauthorized-continue-uri" ||
+          verErr?.code === "auth/invalid-continue-uri"
+        ) {
+          await sendEmailVerification(createdUser);
+        } else {
+          throw verErr;
+        }
+      }
 
-      // Save additional user info in Firestore
-      await setDoc(doc(db, "users", user.uid), {
-        uid: user.uid,
-        email: user.email,
-        displayName: fullName,
-        role: safeRole,
-        emailVerified: false,
-        providers: ["password"],
-        createdAt: new Date().toISOString(),
-        lastLoginAt: new Date().toISOString(),
-        status: "active"
-      });
+      // Best-effort Firestore profile write (never block verification email flow on rule/network warning)
+      try {
+        await setDoc(doc(db, "users", createdUser.uid), {
+          uid: createdUser.uid,
+          email: createdUser.email,
+          displayName: fullName?.trim() || createdUser.email,
+          role: safeRole,
+          emailVerified: false,
+          providers: ["password"],
+          createdAt: new Date().toISOString(),
+          lastLoginAt: new Date().toISOString(),
+          status: "active",
+        });
+      } catch (profileErr) {
+        console.warn("User profile sync notice:", profileErr);
+      }
 
-      // Sign out to enforce verification gate
+      // Sign out so RequireVerified / Login verification prompt enforces email click
       await signOut(auth);
 
-      return { success: true };
+      return {
+        success: true,
+        message: `Verification email sent to ${createdUser.email}. Check Inbox and Spam/Junk folders.`,
+      };
     } catch (err) {
       console.error("Register Error:", err);
       let msg = "Registration failed.";
-      if (err.code === 'auth/email-already-in-use') msg = "Email is already in use.";
-      if (err.code === 'auth/weak-password') msg = "Password is too weak (min 6 characters).";
-      if (err.code === 'auth/invalid-email') msg = "Invalid email format.";
-      if (err.code === 'auth/network-request-failed') msg = "Network error reaching Firebase Auth. Check your internet connection.";
+      if (err.code === "auth/email-already-in-use")
+        msg = "This email is already registered. Sign in or click Resend Verification if unverified.";
+      if (err.code === "auth/weak-password") msg = "Password is too weak (min 6 characters).";
+      if (err.code === "auth/invalid-email") msg = "Invalid email format.";
+      if (err.code === "auth/too-many-requests")
+        msg = "Too many attempts right now. Please wait a minute before trying again.";
+      if (err.code === "auth/network-request-failed")
+        msg = "Network error reaching Firebase Auth. Check your internet connection.";
       return { success: false, error: msg };
     }
   };
@@ -257,24 +319,178 @@ export const AuthProvider = ({ children }) => {
     }
   };
 
-  const resendEmailVerification = async () => {
-    if (auth.currentUser) {
-      try {
-        await sendEmailVerification(auth.currentUser);
-        return { success: true };
-      } catch (err) {
-        return { success: false, error: err.message };
+  const sendVerificationWithFallback = async (firebaseUser) => {
+    const continueUrl = `${window.location.origin}${import.meta.env.BASE_URL || "/"}login`;
+    try {
+      await sendEmailVerification(firebaseUser, { url: continueUrl, handleCodeInApp: false });
+    } catch (verErr) {
+      if (
+        verErr?.code === "auth/unauthorized-continue-uri" ||
+        verErr?.code === "auth/invalid-continue-uri"
+      ) {
+        await sendEmailVerification(firebaseUser);
+      } else {
+        throw verErr;
       }
     }
-    return { success: false, error: "No authenticated user." };
+  };
+
+  const resendEmailVerification = async (optionalEmail = "", optionalPassword = "") => {
+    try {
+      if (auth.currentUser) {
+        await auth.currentUser.reload();
+        if (auth.currentUser.emailVerified) {
+          setUser((prev) => (prev ? { ...prev, emailVerified: true } : prev));
+          return { success: true, alreadyVerified: true, message: "Your email is already verified." };
+        }
+        await sendVerificationWithFallback(auth.currentUser);
+        return {
+          success: true,
+          message: `Verification email re-sent to ${auth.currentUser.email}. Check Inbox and Spam/Junk.`,
+        };
+      }
+
+      if (optionalEmail?.trim() && optionalPassword) {
+        const cred = await signInWithEmailAndPassword(auth, optionalEmail.trim(), optionalPassword);
+        if (cred.user.emailVerified) {
+          return { success: true, alreadyVerified: true, message: "Email is already verified. Signing you in." };
+        }
+        await sendVerificationWithFallback(cred.user);
+        await signOut(auth);
+        return {
+          success: true,
+          message: `Verification email sent to ${cred.user.email}. Check Inbox and Spam/Junk folders.`,
+        };
+      }
+
+      return {
+        success: false,
+        error: "Enter your registered email & password or sign in to resend the verification email.",
+      };
+    } catch (err) {
+      console.error("Resend Verification Error:", err);
+      let msg = err.message || "Could not resend verification email.";
+      if (err.code === "auth/too-many-requests") {
+        msg = "Verification email was just sent recently. Wait a minute and check your Spam folder.";
+      } else if (err.code === "auth/invalid-credential" || err.code === "auth/wrong-password") {
+        msg = "Incorrect email or password for resending verification.";
+      }
+      return { success: false, error: msg };
+    }
+  };
+
+  const refreshVerificationStatus = async () => {
+    if (!auth.currentUser) return false;
+    await auth.currentUser.reload();
+    const verified = !!auth.currentUser.emailVerified;
+    setUser((prev) => (prev ? { ...prev, emailVerified: verified } : prev));
+    return verified;
   };
 
   const resetPassword = async (email) => {
+    const cleanEmail = (email || "").trim();
+    if (!cleanEmail) {
+      return { success: false, error: "Please enter your institutional work email address." };
+    }
+    const continueUrl = `${window.location.origin}${import.meta.env.BASE_URL || "/"}login`;
     try {
-      await sendPasswordResetEmail(auth, email);
-      return { success: true };
+      try {
+        await sendPasswordResetEmail(auth, cleanEmail, { url: continueUrl, handleCodeInApp: false });
+      } catch (cfgErr) {
+        if (
+          cfgErr?.code === "auth/unauthorized-continue-uri" ||
+          cfgErr?.code === "auth/invalid-continue-uri"
+        ) {
+          await sendPasswordResetEmail(auth, cleanEmail);
+        } else {
+          throw cfgErr;
+        }
+      }
+      return {
+        success: true,
+        message: `Password reset link sent to ${cleanEmail}. Check your Inbox and Spam/Junk folders.`,
+      };
     } catch (err) {
-      return { success: false, error: "Failed to send reset email. Ensure the email is correct." };
+      console.error("Password Reset Error:", err);
+      let msg = "Failed to send password reset email.";
+      if (err.code === "auth/invalid-email") msg = "Please enter a valid email address.";
+      else if (err.code === "auth/user-not-found")
+        msg = "No registered account found for this email address.";
+      else if (err.code === "auth/too-many-requests")
+        msg = "Too many reset requests. Please wait a few minutes and try again.";
+      else if (err.code === "auth/network-request-failed")
+        msg = "Network error reaching Firebase Auth. Check your connection.";
+      return { success: false, error: msg };
+    }
+  };
+
+  const updateUserProfile = async (updates) => {
+    if (!auth.currentUser) {
+      return { success: false, error: "You must be signed in to update your profile." };
+    }
+    try {
+      const uid = auth.currentUser.uid;
+      const profileAuthPayload = {};
+      if (typeof updates.displayName === "string" && updates.displayName.trim()) {
+        profileAuthPayload.displayName = updates.displayName.trim();
+      }
+      if (typeof updates.photoURL === "string" && !updates.photoURL.startsWith("data:")) {
+        profileAuthPayload.photoURL = updates.photoURL;
+      }
+      if (Object.keys(profileAuthPayload).length > 0) {
+        await updateProfile(auth.currentUser, profileAuthPayload);
+      }
+
+      const prevLocal = (() => {
+        try {
+          return JSON.parse(localStorage.getItem(`profile_extras_${uid}`) || "{}");
+        } catch {
+          return {};
+        }
+      })();
+      const mergedExtras = {
+        ...prevLocal,
+        ...updates,
+        updatedAt: new Date().toISOString(),
+      };
+      localStorage.setItem(`profile_extras_${uid}`, JSON.stringify(mergedExtras));
+
+      try {
+        await setDoc(doc(db, "users", uid), mergedExtras, { merge: true });
+      } catch (fsErr) {
+        console.warn("Firestore profile merge notice:", fsErr);
+      }
+
+      setUser((prev) => (prev ? { ...prev, ...updates } : prev));
+      return { success: true, message: "Profile details updated successfully." };
+    } catch (err) {
+      console.error("Update Profile Error:", err);
+      return { success: false, error: err.message || "Failed to update profile." };
+    }
+  };
+
+  const changePassword = async (currentPassword, newPassword) => {
+    if (!auth.currentUser || !auth.currentUser.email) {
+      return { success: false, error: "Password updates require an email-authenticated session." };
+    }
+    try {
+      const cred = EmailAuthProvider.credential(auth.currentUser.email, currentPassword);
+      await reauthenticateWithCredential(auth.currentUser, cred);
+      await updatePassword(auth.currentUser, newPassword);
+      return { success: true, message: "Your password has been updated successfully." };
+    } catch (err) {
+      console.error("Change Password Error:", err);
+      let msg = "Could not update password.";
+      if (err.code === "auth/wrong-password" || err.code === "auth/invalid-credential") {
+        msg = "Current password is incorrect.";
+      } else if (err.code === "auth/weak-password") {
+        msg = "New password must be at least 6 characters.";
+      } else if (err.code === "auth/requires-recent-login") {
+        msg = "Please sign out and sign back in before changing your password.";
+      } else if (err.code === "auth/operation-not-allowed") {
+        msg = "This account uses SSO without a local password. Use Password Reset to set one.";
+      }
+      return { success: false, error: msg };
     }
   };
 
@@ -300,6 +516,9 @@ export const AuthProvider = ({ children }) => {
         sendPhoneOtp,
         verifyPhoneOtp,
         resendEmailVerification,
+        refreshVerificationStatus,
+        updateUserProfile,
+        changePassword,
         isAuthenticated: !!user,
         isEmailVerified: !!(user?.emailVerified || user?.phoneNumber), // Phone users bypass email verif
         role: user?.role || "doctor",

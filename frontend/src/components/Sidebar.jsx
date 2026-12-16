@@ -1,153 +1,293 @@
-import { useState, useEffect } from "react";
-import { NavLink } from "react-router-dom";
+import { useState, useEffect, useRef } from "react";
+import { NavLink, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
+import { useTheme } from "../context/ThemeContext";
 import {
-  LayoutDashboard,
+  LayoutGrid,
   Users,
-  UserPlus,
-  UploadCloud,
-  Stethoscope,
-  Activity,
-  BrainCircuit,
-  FileText,
-  History,
-  BarChart3,
-  Settings,
+  Plus,
+  Disc,
+  TrendingUp,
+  SlidersHorizontal,
+  Calendar,
+  BarChart2,
   Sun,
   Moon,
   LogOut,
+  FileText,
+  Settings,
+  UserCircle,
+  KeyRound,
   ShieldCheck,
-  ChevronRight,
+  ChevronUp,
+  X,
 } from "lucide-react";
 
-export default function Sidebar() {
+export function BrandMark({ size = "md" }) {
+  const boxCls = size === "lg" ? "w-9 h-9 rounded-lg" : "w-8 h-8 rounded-lg";
+  return (
+    <div className={`${boxCls} bg-[#0D7A83] flex items-center justify-center shrink-0 shadow-sm`}>
+      <svg className="w-5 h-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M7 4c-2.5 0-4 2-4 4.8 0 2.5.9 4.5 1.8 7.5.5 1.7 1.2 3.7 2.4 3.7 1.1 0 1.4-2 2.2-4.2.5-1.3 1.4-2.1 2.6-2.1s2.1.8 2.6 2.1c.8 2.2 1.1 4.2 2.2 4.2 1.2 0 1.9-2 2.4-3.7.9-3 1.8-5 1.8-7.5C21 6 19.5 4 17 4c-1.8 0-3.2 1-5 1s-3.2-1-5-1Z" />
+        <path d="M9.5 10.2c1.2-1 3.8-1 5 0" />
+      </svg>
+    </div>
+  );
+}
+
+export default function Sidebar({ mobileOpen = false, onClose }) {
   const { user, logout, role } = useAuth();
-  const [darkMode, setDarkMode] = useState(() => {
-    return localStorage.getItem("theme") === "dark" ||
-      (!("theme" in localStorage) && window.matchMedia("(prefers-color-scheme: dark)").matches);
-  });
+  const { darkMode, toggleTheme } = useTheme();
+  const navigate = useNavigate();
+  const [profileMenuOpen, setProfileMenuOpen] = useState(false);
+  const profileContainerRef = useRef(null);
 
   useEffect(() => {
-    if (darkMode) {
-      document.documentElement.classList.add("dark");
-      localStorage.setItem("theme", "dark");
-    } else {
-      document.documentElement.classList.remove("dark");
-      localStorage.setItem("theme", "light");
-    }
-  }, [darkMode]);
+    const handleClickOutside = (e) => {
+      if (profileContainerRef.current && !profileContainerRef.current.contains(e.target)) {
+        setProfileMenuOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
 
-  const toggleTheme = () => setDarkMode(!darkMode);
+  const primaryNav = [
+    { label: "Dashboard", path: "/", icon: LayoutGrid },
+    { label: "Patients", path: "/patients", icon: Users },
+    { label: "New case", path: "/patients/register", icon: Plus },
+    { label: "CBCT analysis", path: "/upload-cbct", icon: Disc },
+    { label: "Predictions", path: "/prediction", icon: TrendingUp },
+    { label: "Simulator", path: "/simulator", icon: SlidersHorizontal },
+    { label: "Follow-up", path: "/history", icon: Calendar },
+    { label: "Model insights", path: "/analytics", icon: BarChart2 },
+  ];
 
-  const navItems = [
-    { label: "Dashboard", path: "/", icon: LayoutDashboard },
-    { label: "Patient Management", path: "/patients", icon: Users },
-    { label: "Register Patient", path: "/patients/register", icon: UserPlus },
-    { label: "CBCT Upload", path: "/upload-cbct", icon: UploadCloud },
-    { label: "Clinical Data", path: "/clinical-data", icon: Stethoscope },
-    { label: "Biomarkers", path: "/biomarkers", icon: Activity },
-    { label: "Prediction", path: "/prediction", icon: BrainCircuit },
+  const secondaryNav = [
     { label: "Reports", path: "/reports", icon: FileText },
-    { label: "History", path: "/history", icon: History },
-    { label: "Analytics", path: "/analytics", icon: BarChart3 },
+    { label: "Profile", path: "/profile", icon: UserCircle },
     { label: "Settings", path: "/settings", icon: Settings },
   ];
 
-  const roleBadges = {
-    doctor: { label: "Doctor", bg: "bg-blue-100 text-blue-800 dark:bg-blue-900/60 dark:text-blue-200" },
-    admin: { label: "Admin", bg: "bg-purple-100 text-purple-800 dark:bg-purple-900/60 dark:text-purple-200" },
-    researcher: { label: "Researcher", bg: "bg-teal-100 text-teal-800 dark:bg-teal-900/60 dark:text-teal-200" },
+  const displayName = user?.displayName || user?.full_name || "Dr. Arjun Menon";
+  const initials =
+    displayName
+      .replace(/^Dr\.\s*/i, "")
+      .split(/[\s.@]+/)
+      .filter(Boolean)
+      .slice(0, 2)
+      .map((p) => p[0].toUpperCase())
+      .join("") || "AM";
+
+  const roleLabel =
+    role === "admin"
+      ? "Administrator"
+      : role === "researcher"
+      ? "Researcher"
+      : "Periodontist";
+
+  const goTo = (targetPath) => {
+    setProfileMenuOpen(false);
+    if (onClose) onClose();
+    navigate(targetPath);
   };
 
-  const currentBadge = roleBadges[role?.toLowerCase()] || roleBadges.doctor;
-
-  return (
-    <aside className="w-64 bg-white dark:bg-gray-900 border-r border-gray-200 dark:border-gray-800 flex flex-col h-screen sticky top-0 transition-colors z-30">
-      {/* Brand Header */}
-      <div className="p-5 border-b border-gray-100 dark:border-gray-800 flex items-center gap-3">
-        <div className="w-10 h-10 rounded-xl bg-blue-600 flex items-center justify-center text-white shadow-md shadow-blue-500/20 font-bold text-lg">
-          R
+  const navContent = (
+    <aside className="w-[228px] bg-[#0B1F33] text-slate-300 flex flex-col h-full select-none shrink-0">
+      {/* Brand Row */}
+      <div className="px-5 pt-5 pb-6 flex items-center justify-between">
+        <div className="flex items-center gap-2.5">
+          <BrandMark />
+          <span className="text-[16px] font-bold text-white tracking-tight">
+            RegeneraTrack
+          </span>
         </div>
-        <div>
-          <h1 className="font-bold text-base text-gray-900 dark:text-white tracking-tight leading-none">
-            RegeneraTrack <span className="text-blue-600 dark:text-blue-400">AI</span>
-          </h1>
-          <p className="text-[11px] text-gray-500 dark:text-gray-400 mt-1 font-medium">
-            Enterprise Healthcare Platform
-          </p>
-        </div>
+        {onClose && (
+          <button
+            type="button"
+            onClick={onClose}
+            className="md:hidden p-1 text-slate-400 hover:text-white"
+            aria-label="Close navigation"
+          >
+            <X className="w-5 h-5" />
+          </button>
+        )}
       </div>
 
-      {/* Navigation List */}
-      <div className="flex-1 overflow-y-auto px-3 py-4 space-y-1">
-        <div className="px-3 pb-2">
-          <p className="text-[10px] uppercase font-bold tracking-wider text-gray-400 dark:text-gray-500">
-            Main Menu
-          </p>
-        </div>
-        {navItems.map((item) => {
+      {/* Primary Menu matching PDF Pages 2-5 */}
+      <nav className="flex-1 px-3 space-y-1 overflow-y-auto">
+        {primaryNav.map((item) => {
           const Icon = item.icon;
           return (
             <NavLink
               key={item.path}
               to={item.path}
               end={item.path === "/"}
+              onClick={onClose}
               className={({ isActive }) =>
-                `flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium transition-all ${
+                `flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-[13.5px] font-medium transition-colors ${
                   isActive
-                    ? "bg-blue-600 text-white shadow-md shadow-blue-500/20 font-semibold"
-                    : "text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800 hover:text-gray-900 dark:hover:text-white"
+                    ? "bg-[#17334E] text-white font-semibold"
+                    : "text-slate-300/85 hover:bg-white/5 hover:text-white"
                 }`
               }
             >
-              {({ isActive }) => (
-                <>
-                  <div className="flex items-center gap-3">
-                    <Icon className={`w-4 h-4 ${isActive ? "text-white" : "text-gray-500 dark:text-gray-400"}`} />
-                    <span>{item.label}</span>
-                  </div>
-                  {isActive && <ChevronRight className="w-4 h-4 text-white/80" />}
-                </>
-              )}
+              <Icon className="w-[17px] h-[17px] opacity-85 shrink-0" />
+              <span className="truncate">{item.label}</span>
             </NavLink>
           );
         })}
-      </div>
 
-      {/* Footer User Profile & Theme Toggle */}
-      <div className="p-3 border-t border-gray-100 dark:border-gray-800 bg-gray-50/50 dark:bg-gray-900/50 space-y-2">
-        <div className="flex items-center justify-between px-2 py-1.5 rounded-lg">
-          <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-full bg-blue-100 dark:bg-blue-950 flex items-center justify-center font-bold text-blue-700 dark:text-blue-300 text-sm">
-              {user?.full_name ? user.full_name.charAt(0) : "D"}
-            </div>
-            <div className="overflow-hidden">
-              <p className="text-xs font-semibold text-gray-900 dark:text-white truncate">
-                {user?.full_name || "Dr. User"}
+        <div className="pt-4 mt-4 border-t border-white/10 space-y-1">
+          {secondaryNav.map((item) => {
+            const Icon = item.icon;
+            return (
+              <NavLink
+                key={item.path}
+                to={item.path}
+                onClick={onClose}
+                className={({ isActive }) =>
+                  `flex items-center gap-3 px-3.5 py-2 rounded-lg text-[12.5px] font-medium transition-colors ${
+                    isActive
+                      ? "bg-[#17334E] text-white font-semibold"
+                      : "text-slate-400 hover:bg-white/5 hover:text-white"
+                  }`
+                }
+              >
+                <Icon className="w-4 h-4 opacity-75 shrink-0" />
+                <span className="truncate">{item.label}</span>
+              </NavLink>
+            );
+          })}
+        </div>
+      </nav>
+
+      {/* Interactive Bottom-Left Corner Profile Card + Popover */}
+      <div ref={profileContainerRef} className="relative p-3.5 border-t border-white/10">
+        {profileMenuOpen && (
+          <div className="absolute bottom-[calc(100%+8px)] left-3 right-3 bg-[#102942] border border-white/15 rounded-xl shadow-2xl overflow-hidden z-50 text-xs">
+            <div className="px-3.5 py-3 border-b border-white/10">
+              <p className="font-bold text-white truncate">{displayName}</p>
+              <p className="text-[11px] text-slate-400 truncate mt-0.5">
+                {user?.email || user?.phoneNumber}
               </p>
-              <span className={`inline-block text-[10px] font-bold px-2 py-0.5 rounded-full mt-0.5 ${currentBadge.bg}`}>
-                {currentBadge.label}
+              <span className="inline-block mt-1.5 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#0D7A83]/25 text-teal-300">
+                {user?.emailVerified || user?.phoneNumber ? "Verified Account" : "Verification Pending"}
               </span>
             </div>
+
+            <div className="p-1.5 space-y-0.5">
+              <button
+                type="button"
+                onClick={() => goTo("/profile")}
+                className="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-slate-200 hover:bg-white/10 text-left transition-colors"
+              >
+                <UserCircle className="w-4 h-4 text-teal-400 shrink-0" />
+                <span>View &amp; Edit Profile</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => goTo("/profile?tab=security")}
+                className="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-slate-200 hover:bg-white/10 text-left transition-colors"
+              >
+                <KeyRound className="w-4 h-4 text-teal-400 shrink-0" />
+                <span>Password &amp; Security</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => goTo("/profile?tab=activity")}
+                className="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-slate-200 hover:bg-white/10 text-left transition-colors"
+              >
+                <ShieldCheck className="w-4 h-4 text-teal-400 shrink-0" />
+                <span>Linked Accounts &amp; Session</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => goTo("/settings")}
+                className="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-slate-200 hover:bg-white/10 text-left transition-colors"
+              >
+                <Settings className="w-4 h-4 text-slate-400 shrink-0" />
+                <span>Workspace Settings</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setProfileMenuOpen(false);
+                  logout();
+                }}
+                className="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-rose-300 hover:bg-rose-500/15 text-left transition-colors"
+              >
+                <LogOut className="w-4 h-4 shrink-0" />
+                <span>Sign out</span>
+              </button>
+            </div>
           </div>
+        )}
 
+        <div className="flex items-center justify-between gap-1.5">
           <button
-            onClick={toggleTheme}
-            className="p-2 rounded-lg bg-gray-200/60 dark:bg-gray-800 text-gray-600 dark:text-gray-300 hover:bg-gray-300 dark:hover:bg-gray-700 transition-colors"
-            title="Toggle Light / Dark Mode"
+            type="button"
+            onClick={() => setProfileMenuOpen((v) => !v)}
+            title="Open Clinician Profile Menu"
+            aria-label="Open Clinician Profile Menu"
+            className="flex items-center gap-2.5 min-w-0 flex-1 text-left p-1.5 rounded-lg hover:bg-white/10 transition-colors cursor-pointer"
           >
-            {darkMode ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4 text-slate-700" />}
+            {user?.photoURL ? (
+              <img
+                src={user.photoURL}
+                alt={displayName}
+                className="w-8 h-8 rounded-full object-cover shrink-0 border border-teal-400/40"
+              />
+            ) : (
+              <div className="w-8 h-8 rounded-full bg-[#0D7A83] text-white text-xs font-bold flex items-center justify-center shrink-0">
+                {initials}
+              </div>
+            )}
+            <div className="min-w-0 flex-1">
+              <p className="text-[12.5px] font-semibold text-white truncate leading-tight">
+                {displayName}
+              </p>
+              <p className="text-[11px] text-slate-400 truncate mt-0.5">{roleLabel}</p>
+            </div>
+            <ChevronUp
+              className={`w-3.5 h-3.5 text-slate-400 shrink-0 transition-transform ${
+                profileMenuOpen ? "rotate-180 text-white" : ""
+              }`}
+            />
           </button>
-        </div>
 
-        <button
-          onClick={logout}
-          className="w-full flex items-center justify-center gap-2 py-2 px-3 text-xs font-medium text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/40 rounded-xl transition-colors"
-        >
-          <LogOut className="w-3.5 h-3.5" />
-          <span>Logout Session</span>
-        </button>
+          <div className="flex items-center gap-0.5 shrink-0">
+            <button
+              type="button"
+              onClick={toggleTheme}
+              title="Toggle Light / Dark Mode"
+              className="p-1.5 rounded-md text-slate-400 hover:text-white hover:bg-white/10 transition-colors"
+            >
+              {darkMode ? <Sun className="w-3.5 h-3.5" /> : <Moon className="w-3.5 h-3.5" />}
+            </button>
+            <button
+              type="button"
+              onClick={logout}
+              title="Logout Session"
+              className="p-1.5 rounded-md text-slate-400 hover:text-rose-300 hover:bg-white/10 transition-colors"
+            >
+              <LogOut className="w-3.5 h-3.5" />
+            </button>
+          </div>
+        </div>
       </div>
     </aside>
+  );
+
+  return (
+    <>
+      <div className="hidden md:block sticky top-0 h-screen z-30">{navContent}</div>
+      {mobileOpen && (
+        <div className="fixed inset-0 z-50 md:hidden flex">
+          <div className="fixed inset-0 bg-slate-950/60" onClick={onClose} />
+          <div className="relative z-10 h-full">{navContent}</div>
+        </div>
+      )}
+    </>
   );
 }

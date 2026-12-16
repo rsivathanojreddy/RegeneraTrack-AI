@@ -1,0 +1,178 @@
+name: Android Appium E2E Tests
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-e2e-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  android-appium-e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres_ci_password
+          POSTGRES_DB: regeneratrack
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    steps:
+      - name: Checkout Source Code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Setup Python 3.11 & Start Backend API
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+          cache-dependency-path: backend/requirements.txt
+
+      - name: Install Backend Dependencies & Launch API Server
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL || 'postgresql://postgres:postgres_ci_password@127.0.0.1:5432/regeneratrack' }}
+          DEBUG: "False"
+        run: |
+          mkdir -p "Test Results/Logs"
+          python -m pip install --upgrade pip
+          pip install -r backend/requirements.txt
+          cd backend
+          DEBUG=False python -m uvicorn main:app --host 127.0.0.1 --port 8000 > "../Test Results/Logs/backend-api.log" 2>&1 &
+          for i in $(seq 1 20); do
+            if curl -s -f http://127.0.0.1:8000/api/health > /dev/null; then
+              echo "Backend API ready"
+              exit 0
+            fi
+            sleep 1
+          done
+          echo "Backend API failed to become healthy"
+          cat "../Test Results/Logs/backend-api.log" || true
+          exit 1
+
+      - name: Setup Java 21 & Android SDK
+        uses: actions/setup-java@v4
+        with:
+          distribution: "temurin"
+          java-version: "21"
+
+      - name: Setup Android Environment
+        uses: android-actions/setup-android@v3
+
+      - name: Build Frontend & Android Debug APK
+        env:
+          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
+        run: |
+          cd frontend
+          npm ci
+          npm run build
+          npx cap sync android
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+          cp app/build/outputs/apk/debug/app-debug.apk ../../RegeneraTrack-AI.apk
+
+      - name: Install Appium 2 & UiAutomator2 Driver
+        run: |
+          npm install -g appium
+          appium driver install uiautomator2
+          cd appium-tests
+          npm ci
+
+      - name: Enable KVM Hardware Acceleration
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Start Android Emulator, Install APK, Run Appium E2E Tests
+        id: appium_run
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 33
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          ram-size: 2048
+          heap-size: 512
+          emulator-options: -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
+          disable-animations: true
+          script: |
+            set +e
+            mkdir -p "Test Results/Logs"
+            adb wait-for-device
+            adb devices
+            adb install -r RegeneraTrack-AI.apk
+
+            appium --address 127.0.0.1 --port 4723 --relaxed-security > "Test Results/Logs/appium-server.log" 2>&1 &
+            APPIUM_PID=$!
+            for i in $(seq 1 30); do
+              if curl -s -f http://127.0.0.1:4723/status > /dev/null; then
+                echo "Appium server ready on port 4723"
+                break
+              fi
+              sleep 1
+            done
+
+            cd appium-tests
+            BUILD_NUMBER="${{ github.run_number }}" \
+            PAGES_BASE_URL="https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}" \
+            APPIUM_APK_PATH="${{ github.workspace }}/RegeneraTrack-AI.apk" \
+            APPIUM_TEST_EMAIL="${{ secrets.APPIUM_TEST_EMAIL }}" \
+            APPIUM_TEST_PASSWORD="${{ secrets.APPIUM_TEST_PASSWORD }}" \
+            npm test
+            TEST_EXIT=$?
+            cd ..
+
+            adb logcat -d > "Test Results/Logs/adb-logcat.log" 2>&1 || true
+            kill "$APPIUM_PID" || true
+            cp "Test Results/Logs/appium-server.log" "Test Results/HTML/logs/appium-server.log" 2>/dev/null || true
+            cp "Test Results/Logs/backend-api.log" "Test Results/HTML/logs/backend-api.log" 2>/dev/null || true
+            exit "$TEST_EXIT"
+
+      - name: Upload Test Results Artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-appium-results
+          path: Test Results/
+          retention-days: 30
+
+      - name: Publish Android Appium Summary to GitHub Actions
+        if: always()
+        run: |
+          if [ -f "Test Results/Summary/summary.md" ]; then
+            cat "Test Results/Summary/summary.md" >> "$GITHUB_STEP_SUMMARY"
+          else
+            cat << 'EOF' >> "$GITHUB_STEP_SUMMARY"
+          # Android Appium Test Summary
+
+          Build Number: ${{ github.run_number }}
+          Execution Date: $(date -u +"%Y-%m-%dT%H:%M:%SZ")
+
+          Status: Report generation did not produce summary.md (inspect workflow logs).
+
+          Report URL:
+          https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/reports/latest/execution-report.html
+          EOF
+          fi

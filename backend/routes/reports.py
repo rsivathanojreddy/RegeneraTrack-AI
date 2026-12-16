@@ -7,6 +7,7 @@ Generates structured clinical report payloads and saves report records in databa
 import io
 import uuid
 from typing import List, Optional
+from xml.sax.saxutils import escape
 from fastapi import APIRouter, Depends, HTTPException, Response, status
 from sqlalchemy.orm import Session
 from reportlab.lib.pagesizes import letter
@@ -15,9 +16,9 @@ from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, Tabl
 from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
 
 from database.connection import get_db
-from database.models import Patient, ClinicalData, Biomarker, CBCTFile, Prediction, Report
+from database.models import Patient, ClinicalData, Biomarker, CBCTFile, Prediction, Report, User
 from models.schemas import ReportCreate, ReportResponse
-from utils.security import get_current_user
+from utils.security import get_current_user, require_role, verify_patient_access
 
 router = APIRouter()
 
@@ -26,7 +27,7 @@ router = APIRouter()
 def create_report(
     report_in: ReportCreate,
     db: Session = Depends(get_db),
-    _: dict = Depends(get_current_user),
+    current_user: User = Depends(require_role(["doctor", "admin"])),
 ):
     """
     Generate and save a medical report record with unique report code.
@@ -34,6 +35,7 @@ def create_report(
     patient = db.query(Patient).filter(Patient.id == report_in.patient_id).first()
     if not patient:
         raise HTTPException(status_code=404, detail="Patient not found")
+    verify_patient_access(patient, current_user)
 
     pred = db.query(Prediction).filter(Prediction.id == report_in.prediction_id).first()
     if not pred:
@@ -58,7 +60,7 @@ def get_report_payload(
     patient_id: int,
     prediction_id: Optional[int] = None,
     db: Session = Depends(get_db),
-    _: dict = Depends(get_current_user),
+    current_user: User = Depends(get_current_user),
 ):
 
     """
@@ -67,6 +69,8 @@ def get_report_payload(
     patient = db.query(Patient).filter(Patient.id == patient_id).first()
     if not patient:
         raise HTTPException(status_code=404, detail="Patient not found")
+    if current_user.role != "researcher":
+        verify_patient_access(patient, current_user)
 
     clinical = (
         db.query(ClinicalData)
@@ -118,7 +122,7 @@ def get_report_payload(
 def download_pdf_report(
     patient_id: int,
     db: Session = Depends(get_db),
-    _: dict = Depends(get_current_user),
+    current_user: User = Depends(get_current_user),
 ):
     """
     Generate and stream a professional hospital PDF medical report.
@@ -126,6 +130,8 @@ def download_pdf_report(
     patient = db.query(Patient).filter(Patient.id == patient_id).first()
     if not patient:
         raise HTTPException(status_code=404, detail="Patient not found")
+    if current_user.role != "researcher":
+        verify_patient_access(patient, current_user)
 
     pred = (
         db.query(Prediction)
@@ -277,7 +283,7 @@ def download_pdf_report(
 
     # Treatment Recommendation
     elements.append(Paragraph("Clinical Treatment Recommendation Protocol", h2_style))
-    rec_text = pred.treatment_recommendation if pred else "No recommendation available."
+    rec_text = escape(pred.treatment_recommendation) if pred and pred.treatment_recommendation else "No recommendation available."
     rec_p = Paragraph(f"<b>Protocol:</b> {rec_text}", normal_style)
     elements.append(rec_p)
     elements.append(Spacer(1, 20))
@@ -302,11 +308,14 @@ def download_pdf_report(
 def get_patient_reports(
     patient_id: int,
     db: Session = Depends(get_db),
-    _: dict = Depends(get_current_user),
+    current_user: User = Depends(get_current_user),
 ):
     """
     List all generated medical reports for a patient.
     """
+    patient = db.query(Patient).filter(Patient.id == patient_id).first()
+    if patient and current_user.role != "researcher":
+        verify_patient_access(patient, current_user)
     return (
         db.query(Report)
         .filter(Report.patient_id == patient_id)

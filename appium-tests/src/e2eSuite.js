@@ -680,16 +680,23 @@ export class RegeneraTrackAndroidE2ESuite {
         assert.equal(a.appId, b.appId);
         return `Synced appId=${a.appId}`;
       }),
-      this.def("MOB-DEP-004", "Deployable Status", "Android SDK", "local.properties", "Verify Android SDK Directory Configured & Exists", "High", "LOCAL", "Android project", "Verify sdk.dir path in local.properties exists on disk", "Android SDK folder exists", async () => {
-        const props = fs.readFileSync(path.join(PROJECT_ROOT, "frontend/android/local.properties"), "utf-8");
-        assert.ok(props.includes("sdk.dir="));
-        assert.equal(fs.existsSync(this.cfg.adbPath), true, `Missing adb at ${this.cfg.adbPath}`);
-        return `ADB verified at ${this.cfg.adbPath}`;
+      this.def("MOB-DEP-004", "Deployable Status", "Android SDK", "local.properties / ANDROID_HOME", "Verify Android SDK Directory Configured & Exists", "High", "LOCAL", "Android project", "Verify sdk.dir in local.properties or ANDROID_HOME exists and adb resolves", "Android SDK and adb available", async () => {
+        const localPropsPath = path.join(PROJECT_ROOT, "frontend/android/local.properties");
+        const sdkEnv = process.env.ANDROID_HOME || process.env.ANDROID_SDK_ROOT;
+        const hasLocalProps = fs.existsSync(localPropsPath) && fs.readFileSync(localPropsPath, "utf-8").includes("sdk.dir=");
+        assert.ok(hasLocalProps || (sdkEnv && fs.existsSync(sdkEnv)), "Missing Android SDK path in local.properties or ANDROID_HOME");
+        if (this.cfg.adbPath !== "adb") {
+          assert.equal(fs.existsSync(this.cfg.adbPath), true, `Missing adb at ${this.cfg.adbPath}`);
+        }
+        return `ADB verified (${this.cfg.adbPath})`;
       }),
-      this.def("MOB-DEP-005", "Deployable Status", "Gradle Wrapper", "frontend/android/gradlew.bat", "Verify Android Gradle Build Wrapper & Settings Exist", "Medium", "LOCAL", "Android project", "Check gradlew.bat & settings.gradle", "Gradle wrapper ready", async () => {
-        assert.equal(fs.existsSync(path.join(PROJECT_ROOT, "frontend/android/gradlew.bat")), true);
+      this.def("MOB-DEP-005", "Deployable Status", "Gradle Wrapper", "frontend/android/gradlew", "Verify Android Gradle Build Wrapper & Settings Exist", "Medium", "LOCAL", "Android project", "Check gradlew / gradlew.bat & settings.gradle", "Gradle wrapper ready", async () => {
+        const hasWrapper =
+          fs.existsSync(path.join(PROJECT_ROOT, "frontend/android/gradlew.bat")) ||
+          fs.existsSync(path.join(PROJECT_ROOT, "frontend/android/gradlew"));
+        assert.equal(hasWrapper, true);
         assert.equal(fs.existsSync(path.join(PROJECT_ROOT, "frontend/android/settings.gradle")), true);
-        return "gradlew.bat and settings.gradle present";
+        return "Gradle wrapper and settings.gradle present";
       }),
       this.def("MOB-DEP-006", "Deployable Status", "MainActivity", "MainActivity.java", "Verify Capacitor BridgeActivity Java Class Exists", "High", "LOCAL", "Android source", "Read MainActivity.java", "Extends BridgeActivity", async () => {
         const java = fs.readFileSync(

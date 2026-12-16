@@ -10,9 +10,9 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 
 from database.connection import get_db
-from database.models import Biomarker, Patient
+from database.models import Biomarker, Patient, User
 from models.schemas import BiomarkerCreate, BiomarkerResponse
-from utils.security import get_current_user
+from utils.security import get_current_user, require_role, verify_patient_access
 
 router = APIRouter()
 
@@ -21,7 +21,7 @@ router = APIRouter()
 def create_biomarker_record(
     biomarker_in: BiomarkerCreate,
     db: Session = Depends(get_db),
-    _: dict = Depends(get_current_user),
+    current_user: User = Depends(require_role(["doctor", "admin"])),
 ):
     """
     Record biomarker laboratory profile for a patient.
@@ -31,6 +31,7 @@ def create_biomarker_record(
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND, detail="Patient not found"
         )
+    verify_patient_access(patient, current_user)
 
     biomarker = Biomarker(**biomarker_in.model_dump())
     db.add(biomarker)
@@ -43,7 +44,7 @@ def create_biomarker_record(
 def get_biomarker_records(
     patient_id: int,
     db: Session = Depends(get_db),
-    _: dict = Depends(get_current_user),
+    current_user: User = Depends(get_current_user),
 ):
     """
     Retrieve biomarker historical records for a patient.
@@ -53,6 +54,8 @@ def get_biomarker_records(
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND, detail="Patient not found"
         )
+    if current_user.role != "researcher":
+        verify_patient_access(patient, current_user)
 
     return (
         db.query(Biomarker)

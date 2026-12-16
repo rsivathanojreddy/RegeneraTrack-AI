@@ -4,7 +4,7 @@ import { BasePage } from "../core/basePage.js";
 export class LoginPage extends BasePage {
   locators = {
     brandTitle: By.xpath("//h1[contains(., 'RegeneraTrack')]"),
-    subtitle: By.xpath("//*[contains(., 'Enterprise Periodontal Platform')]"),
+    subtitle: By.xpath("//h2[contains(., 'Know whether the defect will regenerate')]"),
     signInTab: By.xpath("//button[contains(., 'Sign In')]"),
     registerTab: By.xpath("//button[contains(., 'Register')]"),
     smsTab: By.xpath("//button[contains(., 'SMS')]"),
@@ -13,16 +13,15 @@ export class LoginPage extends BasePage {
     passwordFieldGeneric: By.xpath("//input[@type='password' or @placeholder='••••••••••••']"),
     showPwdBtn: By.xpath("//button[normalize-space()='Show']"),
     hidePwdBtn: By.xpath("//button[normalize-space()='Hide']"),
-    fullNameInput: By.xpath("//input[@placeholder='Dr. Jane Smith']"),
-    doctorRoleBtn: By.xpath("//button[normalize-space()='doctor']"),
-    researcherRoleBtn: By.xpath("//button[normalize-space()='researcher']"),
+    fullNameInput: By.xpath("//input[@placeholder='Dr. Arjun Menon']"),
+    roleSelect: By.xpath("//select"),
     phoneInput: By.xpath("//input[@type='tel']"),
-    sendSmsBtn: By.xpath("//button[contains(., 'Send SMS Code')]"),
+    sendSmsBtn: By.xpath("//button[contains(., 'Send Verification Code')]"),
     forgotPwdBtn: By.xpath("//button[contains(., 'Forgot password?')]"),
     resetModalTitle: By.xpath("//h3[contains(., 'Reset Password')]"),
     resetCancelBtn: By.xpath("//button[normalize-space()='Cancel']"),
     submitBtn: By.xpath("//button[@type='submit']"),
-    googleSsoBtn: By.xpath("//button[contains(., 'Continue with Google')]"),
+    googleSsoBtn: By.xpath("//button[contains(., 'Continue with institutional SSO')]"),
   };
 
   async openLogin() {
@@ -42,8 +41,7 @@ export class LoginPage extends BasePage {
   async switchToRegisterTab() {
     await this.click(this.locators.registerTab);
     await this.waitVisible(this.locators.fullNameInput);
-    await this.waitVisible(this.locators.doctorRoleBtn);
-    await this.waitVisible(this.locators.researcherRoleBtn);
+    await this.waitVisible(this.locators.roleSelect);
   }
 
   async switchToSmsTab() {

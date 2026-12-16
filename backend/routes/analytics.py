@@ -105,20 +105,34 @@ def export_patients_csv(
         )
         writer.writerow(
             [
-                p.patient_id,
-                p.full_name,
+                _safe_cell(p.patient_id),
+                _safe_cell(p.full_name),
                 p.age,
-                p.gender,
-                p.smoking_status,
-                p.diabetes_status,
+                _safe_cell(p.gender),
+                _safe_cell(p.smoking_status),
+                _safe_cell(p.diabetes_status),
                 latest_pred.success_probability if latest_pred else "N/A",
-                latest_pred.risk_level if latest_pred else "N/A",
+                _safe_cell(latest_pred.risk_level) if latest_pred else "N/A",
                 latest_pred.confidence_score if latest_pred else "N/A",
                 latest_pred.predicted_bone_regeneration_mm if latest_pred else "N/A",
                 latest_pred.healing_score if latest_pred else "N/A",
                 p.created_at.strftime("%Y-%m-%d"),
             ]
         )
+
+    csv_resp = Response(content=output.getvalue(), media_type="text/csv")
+    csv_resp.headers["Content-Disposition"] = "attachment; filename=regeneratrack_analytics.csv"
+    return csv_resp
+
+
+def _safe_cell(value):
+    """Neutralize spreadsheet formula prefixes (=, +, -, @, tab, cr) to prevent CSV/Excel injection."""
+    if value is None:
+        return ""
+    s = str(value)
+    if s and s[0] in ("=", "+", "-", "@", "\t", "\r"):
+        return "'" + s
+    return value
 
 @router.get("/export/excel")
 def export_patients_excel(
@@ -162,14 +176,14 @@ def export_patients_excel(
         )
         ws.append(
             [
-                p.patient_id,
-                p.full_name,
+                _safe_cell(p.patient_id),
+                _safe_cell(p.full_name),
                 p.age,
-                p.gender,
-                p.smoking_status,
-                p.diabetes_status,
+                _safe_cell(p.gender),
+                _safe_cell(p.smoking_status),
+                _safe_cell(p.diabetes_status),
                 latest_pred.success_probability if latest_pred else "N/A",
-                latest_pred.risk_level if latest_pred else "N/A",
+                _safe_cell(latest_pred.risk_level) if latest_pred else "N/A",
                 latest_pred.confidence_score if latest_pred else "N/A",
                 latest_pred.predicted_bone_regeneration_mm if latest_pred else "N/A",
                 latest_pred.healing_score if latest_pred else "N/A",

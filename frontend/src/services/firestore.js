@@ -12,6 +12,11 @@ import {
   serverTimestamp 
 } from "firebase/firestore";
 import { ref, uploadBytesResumable, getDownloadURL } from "firebase/storage";
+import {
+  isSupabaseConfigured,
+  createSupabasePatient,
+  getSupabasePatients,
+} from "./supabase";
 
 // Helper for local storage persistence
 const getLocalData = (key, defaultVal = []) => {
@@ -47,6 +52,15 @@ export const createPatient = async (patientData) => {
   list.unshift(newObj);
   setLocalData("regeneratrack_patients", list);
 
+  if (isSupabaseConfigured()) {
+    try {
+      const created = await createSupabasePatient({ ...patientData, patientId });
+      if (created?.id) return String(created.id);
+    } catch (err) {
+      console.warn("Supabase createPatient fallback:", err);
+    }
+  }
+
   try {
     const newPatientRef = doc(collection(db, "patients"));
     await setDoc(newPatientRef, {
@@ -75,6 +89,15 @@ export const updatePatient = async (id, patientData) => {
 };
 
 export const getPatients = async () => {
+  if (isSupabaseConfigured()) {
+    try {
+      const rows = await getSupabasePatients();
+      if (rows.length > 0) return rows;
+    } catch (err) {
+      console.warn("Supabase getPatients fallback:", err);
+    }
+  }
+
   try {
     const q = query(collection(db, "patients"), orderBy("createdAt", "desc"));
     const snapshot = await getDocs(q);

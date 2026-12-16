@@ -17,7 +17,10 @@ router = APIRouter()
 
 
 @router.get("/", response_model=SettingsResponse)
-def get_settings(db: Session = Depends(get_db)):
+def get_settings(
+    db: Session = Depends(get_db),
+    _: dict = Depends(get_current_user),
+):
     """
     Retrieve application settings and hospital information.
     """

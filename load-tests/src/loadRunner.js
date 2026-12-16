@@ -109,7 +109,7 @@ function buildWorkload(patientId, token) {
     { weight: 25, method: "GET", path: "/api/patients/", headers: authHeaders },
     { weight: 15, method: "GET", path: "/api/analytics/summary", headers: authHeaders },
     { weight: 15, method: "GET", path: `/api/predictions/${patientId}`, headers: authHeaders },
-    { weight: 10, method: "GET", path: "/api/settings/", headers: {} },
+    { weight: 10, method: "GET", path: "/api/settings/", headers: authHeaders },
     { weight: 10, method: "GET", path: `/api/reports/payload/${patientId}`, headers: authHeaders },
   ];
   const pool = [];

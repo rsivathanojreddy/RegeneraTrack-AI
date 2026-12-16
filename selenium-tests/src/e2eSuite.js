@@ -76,11 +76,11 @@ export class RegeneraTrackWebE2ESuite {
   // ──────────────────────────────────────────────────────────────
   buildUixCases() {
     return [
-      this.def("UIX-001", "UI/UX", "Login Branding", "/login", "Verify RegeneraTrack AI Brand Header & Logo", "High", "App running", "Check brand icon, H1 title, and Enterprise subtitle", "Brand logo, H1 'RegeneraTrack AI', and subtitle visible", async () => {
+      this.def("UIX-001", "UI/UX", "Login Branding", "/login", "Verify RegeneraTrack AI Brand Header & Hero", "High", "App running", "Check brand logo mark, H1 title, and clinical value proposition", "Brand logo, H1 'RegeneraTrack AI', and hero headline visible", async () => {
         await this.mgr.open("/login");
         await this.mgr.waitVisible(By.xpath("//h1[contains(., 'RegeneraTrack')]"));
-        await this.mgr.waitVisible(By.xpath("//*[contains(., 'Enterprise Periodontal Platform')]"));
-        return "Verified brand H1 and Enterprise Periodontal Platform subtitle";
+        await this.mgr.waitVisible(By.xpath("//h2[contains(., 'Know whether the defect will regenerate')]"));
+        return "Verified brand H1 and clinical hero proposition";
       }, true),
       this.def("UIX-002", "UI/UX", "Desktop Layout", "/login (1440x900)", "Verify Desktop Viewport Layout & Zero Horizontal Overflow", "High", "Desktop window", "Set 1440x900 and verify scrollWidth <= innerWidth", "No horizontal scrollbar on desktop", async () => {
         await this.mgr.driver.manage().window().setRect({ width: 1440, height: 900 });
@@ -102,10 +102,10 @@ export class RegeneraTrackWebE2ESuite {
         assert.ok(rect && rect.width > 200 && rect.width <= 500, `Unexpected card width: ${JSON.stringify(rect)}`);
         return `Tablet card width=${Math.round(rect.width)}px`;
       }),
-      this.def("UIX-005", "UI/UX", "Login Tabs UX", "/login", "Verify Sign In / Register / SMS Active Tab Styling", "High", "On /login", "Click each tab and verify active border-blue-500 indicator updates", "Active underline & highlight switch per tab", async () => {
+      this.def("UIX-005", "UI/UX", "Login Tabs UX", "/login", "Verify Sign In / Register / SMS Active Tab Styling", "High", "On /login", "Click each tab and verify active border-[#0D7A83] indicator updates", "Active underline & highlight switch per tab", async () => {
         await this.mgr.click(By.xpath("//button[contains(., 'Register')]"));
         const regCls = await (await this.mgr.waitVisible(By.xpath("//button[contains(., 'Register')]"))).getAttribute("class");
-        assert.ok(regCls.includes("border-blue-500"), "Register tab missing active highlight");
+        assert.ok(regCls.includes("border-[#0D7A83]"), "Register tab missing active highlight");
         await this.mgr.click(By.xpath("//button[contains(., 'Sign In')]"));
         return "Tab active underline indicator transitions properly";
       }),
@@ -118,12 +118,12 @@ export class RegeneraTrackWebE2ESuite {
         assert.equal(await pwdInput.getAttribute("type"), "password");
         return "Password visibility toggled password -> text -> password";
       }),
-      this.def("UIX-007", "UI/UX", "Google SSO UX", "/login", "Verify Google SSO Button Icon & Contrast", "Medium", "On /login", "Inspect Continue with Google button and SVG icon", "Button visible, enabled, with SVG icon", async () => {
-        const btn = await this.mgr.waitVisible(By.xpath("//button[contains(., 'Continue with Google')]"));
+      this.def("UIX-007", "UI/UX", "Institutional SSO UX", "/login", "Verify Institutional SSO Button Icon & Contrast", "Medium", "On /login", "Inspect Continue with institutional SSO button and SVG icon", "Button visible, enabled, with SVG icon", async () => {
+        const btn = await this.mgr.waitVisible(By.xpath("//button[contains(., 'Continue with institutional SSO')]"));
         assert.equal(await btn.isEnabled(), true);
-        const svg = await this.mgr.waitVisible(By.xpath("//button[contains(., 'Continue with Google')]//*[name()='svg']"));
+        const svg = await this.mgr.waitVisible(By.xpath("//button[contains(., 'Continue with institutional SSO')]//*[name()='svg']"));
         assert.ok(svg);
-        return "Google SSO button and multi-color SVG icon rendered";
+        return "Institutional SSO button and SVG icon rendered";
       }),
       this.def("UIX-008", "UI/UX", "Modal UX", "/login", "Verify Forgot Password Modal Backdrop & Focus", "Medium", "On /login", "Open Forgot Password modal, check heading/email input, close with Cancel", "Modal backdrop and controls render cleanly", async () => {
         await this.mgr.click(By.xpath("//button[contains(., 'Forgot password?')]"));
@@ -132,13 +132,13 @@ export class RegeneraTrackWebE2ESuite {
         await this.mgr.click(By.xpath("//button[normalize-space()='Cancel']"));
         return "Reset Password modal opened and dismissed cleanly";
       }, true),
-      this.def("UIX-009", "UI/UX", "Role Selector UX", "/login (Register)", "Verify Doctor / Researcher Role Designation Buttons", "Medium", "Register tab open", "Verify doctor active state and researcher toggle state", "Active role highlights with bg-blue-600", async () => {
+      this.def("UIX-009", "UI/UX", "Role Selector UX", "/login (Register)", "Verify Periodontist / Researcher Role Dropdown Selector", "Medium", "Register tab open", "Select researcher option in Role dropdown", "Role dropdown updates cleanly", async () => {
         await this.mgr.click(By.xpath("//button[contains(., 'Register')]"));
-        const resBtn = await this.mgr.click(By.xpath("//button[normalize-space()='researcher']"));
-        const cls = await resBtn.getAttribute("class");
-        assert.ok(cls.includes("bg-blue-600"), "Researcher toggle did not highlight");
+        const sel = await this.mgr.waitVisible(By.xpath("//select"));
+        await sel.findElement(By.xpath(".//option[@value='researcher']")).click();
+        assert.equal(await sel.getAttribute("value"), "researcher");
         await this.mgr.click(By.xpath("//button[contains(., 'Sign In')]"));
-        return "Role designation toggle visual state updated";
+        return "Role dropdown updated cleanly to researcher";
       }),
       this.def("UIX-010", "UI/UX", "SMS Form UX", "/login (SMS)", "Verify SMS Tab Phone Placeholder & Recaptcha Container", "Medium", "SMS tab open", "Verify monospace phone input placeholder and #recaptcha-container", "SMS form layout and recaptcha node present", async () => {
         await this.mgr.click(By.xpath("//button[contains(., 'SMS')]"));
@@ -147,8 +147,8 @@ export class RegeneraTrackWebE2ESuite {
         await this.mgr.click(By.xpath("//button[contains(., 'Sign In')]"));
         return "SMS input and recaptcha container verified";
       }),
-      this.def("UIX-011", "UI/UX", "Accessibility", "/login", "Verify Input Labels, Placeholders & Button Types", "Medium", "On /login", "Check email/password labels and submit button type", "Form semantics and labels properly attached", async () => {
-        const emailLabel = await this.mgr.waitVisible(By.xpath("//label[contains(., 'Email Address')]"));
+      this.def("UIX-011", "UI/UX", "Accessibility", "/login", "Verify Input Labels, Placeholders & Button Types", "Medium", "On /login", "Check Work email/Password labels and submit button type", "Form semantics and labels properly attached", async () => {
+        const emailLabel = await this.mgr.waitVisible(By.xpath("//label[contains(., 'Work email')]"));
         const pwdLabel = await this.mgr.waitVisible(By.xpath("//label[contains(., 'Password')]"));
         assert.ok(emailLabel && pwdLabel);
         return "Form labels and button semantics verified";
@@ -174,16 +174,16 @@ export class RegeneraTrackWebE2ESuite {
         assert.notEqual(bg, "rgba(0, 0, 0, 0)", `Expected styled background, got ${bg}`);
         return `Computed login surface background=${bg}`;
       }),
-      this.def("UIX-015", "UI/UX", "Dashboard UX", "/", "Verify Dashboard Fusion Banner & KPI Grid", "High", "Authenticated session", "Verify gradient fusion banner and 4 KPI cards", "Banner and KPI grid render cleanly", async () => {
+      this.def("UIX-015", "UI/UX", "Dashboard UX", "/", "Verify Dashboard Surgical Worklist & KPI Grid", "High", "Authenticated session", "Verify greeting, 4 KPI cards, and Surgical worklist", "Greeting and KPI grid render cleanly", async () => {
         this.requireAuth();
         await this.mgr.navigateSpa("/");
-        await this.mgr.waitVisible(By.xpath("//*[contains(., 'RegeneraTrack Hybrid Fusion Engine v2.5 Active')]"));
-        return "Dashboard fusion banner and KPI cards rendered";
+        await this.mgr.waitVisible(By.xpath("//h2[contains(., 'Surgical worklist')]"));
+        return "Dashboard surgical worklist and KPI cards rendered";
       }, true),
-      this.def("UIX-016", "UI/UX", "Sidebar UX", "/ (Sidebar)", "Verify Sidebar Menu Active Link Highlight & Scroll", "Medium", "Authenticated session", "Verify all 11 Main Menu navigation links present", "Sidebar renders all clinical navigation routes", async () => {
+      this.def("UIX-016", "UI/UX", "Sidebar UX", "/ (Sidebar)", "Verify Sidebar Navigation Links Present", "Medium", "Authenticated session", "Verify primary clinical navigation links present", "Sidebar renders clinical navigation routes", async () => {
         this.requireAuth();
-        await this.mgr.waitVisible(By.xpath("//a[contains(., 'Patient Management')]"));
-        await this.mgr.waitVisible(By.xpath("//a[contains(., 'Prediction')]"));
+        await this.mgr.waitVisible(By.xpath("//a[contains(., 'Patients')]"));
+        await this.mgr.waitVisible(By.xpath("//a[contains(., 'Predictions')]"));
         return "Sidebar navigation items verified";
       }),
       this.def("UIX-017", "UI/UX", "Theme Toggle UX", "/ (Sidebar)", "Verify Light / Dark Mode CSS Class & Storage Sync", "Medium", "Authenticated session", "Toggle theme and inspect documentElement.classList('dark')", "Dark class toggles cleanly with localStorage", async () => {
@@ -195,23 +195,23 @@ export class RegeneraTrackWebE2ESuite {
         assert.notEqual(t1, t2);
         return `Theme toggled ${t1} -> ${t2}`;
       }),
-      this.def("UIX-018", "UI/UX", "Directory UX", "/patients", "Verify Patient Directory Search & Filter Bar Layout", "Medium", "Authenticated session", "Open /patients and inspect search input & Register CTA", "Search bar and Register New Patient button visible", async () => {
+      this.def("UIX-018", "UI/UX", "Registry UX", "/patients", "Verify Patient Registry Search & Filter Bar Layout", "Medium", "Authenticated session", "Open /patients and inspect search input & New case CTA", "Search bar and New case button visible", async () => {
         this.requireAuth();
         await this.mgr.navigateSpa("/patients");
-        await this.mgr.waitVisible(By.xpath("//h2[contains(., 'Patient Directory')]"));
-        return "Patient Directory UI verified";
+        await this.mgr.waitVisible(By.xpath("//h1[contains(., 'Patient registry')]"));
+        return "Patient Registry UI verified";
       }),
-      this.def("UIX-019", "UI/UX", "CBCT UX", "/upload-cbct", "Verify CBCT Drag-Drop Zone & Scan Canvas Preview", "Medium", "Authenticated session", "Open /upload-cbct and inspect dashed dropzone & preview panel", "Dropzone and Scan Canvas Preview panel render", async () => {
+      this.def("UIX-019", "UI/UX", "CBCT UX", "/upload-cbct", "Verify CBCT Defect Analysis Dark Viewer & Radiographic Measures", "Medium", "Authenticated session", "Open /upload-cbct and inspect Coronal viewer & Radiographic measures", "Viewer and Radiographic measures render", async () => {
         this.requireAuth();
         await this.mgr.navigateSpa("/upload-cbct");
-        await this.mgr.waitVisible(By.xpath("//*[contains(., 'Scan Canvas Preview')]"));
-        return "CBCT upload dropzone and preview UI verified";
+        await this.mgr.waitVisible(By.xpath("//h1[contains(., 'CBCT defect analysis')]"));
+        return "CBCT defect analysis UI verified";
       }),
-      this.def("UIX-020", "UI/UX", "Prediction UX", "/prediction", "Verify Guided 5-Step Workflow Bar & Disclaimer Banner", "Medium", "Authenticated session", "Open /prediction and verify 5-step header & prototype notice", "Guided workflow bar and disclaimer render", async () => {
+      this.def("UIX-020", "UI/UX", "Prediction UX", "/prediction", "Verify Guided 5-Step Workflow Bar & Engine Heading", "Medium", "Authenticated session", "Open /prediction and verify Multimodal AI Prediction Engine header", "Guided workflow bar and heading render", async () => {
         this.requireAuth();
         await this.mgr.navigateSpa("/prediction");
-        await this.mgr.waitVisible(By.xpath("//*[contains(., 'Research/Educational Prototype')]"));
-        return "Prediction guided step bar and notice banner verified";
+        await this.mgr.waitVisible(By.xpath("//h2[contains(., 'Multimodal AI Prediction Engine')]"));
+        return "Prediction guided step bar and heading verified";
       }),
       this.def("UIX-021", "UI/UX", "Results UX", "/result", "Verify RiskMeter & SHAP Matrix Visual Components", "High", "Prediction completed", "Verify Result page badges, RiskMeter, and SHAP matrix", "Visual result breakdown displays", async () => {
         this.requireAuth();
@@ -273,14 +273,13 @@ export class RegeneraTrackWebE2ESuite {
         assert.equal(res.json.email, apiEmail);
         return `Verified /me email=${res.json.email}`;
       }),
-      this.def("FNC-006", "Functional", "Auth API", "POST /api/auth/google", "Verify Google SSO Auto-Provisioning Endpoint", "High", "FastAPI running", "POST /api/auth/google with SSO payload", "HTTP 200 with bearer JWT", async () => {
+      this.def("FNC-006", "Functional", "Auth API", "POST /api/auth/google", "Verify Google SSO Rejects Unverified Token Payloads", "High", "FastAPI running", "POST /api/auth/google without verified id_token", "HTTP 401 Unauthorized (token verification enforced)", async () => {
         const res = await this.apiFetch("/api/auth/google", {
           method: "POST",
           body: { email: `sso.${this.uniqueSuffix}@regeneratrack.ai`, full_name: "Dr. SSO QA", role: "doctor" },
         });
-        assert.equal(res.status, 200);
-        assert.ok(res.json.access_token);
-        return "Google SSO endpoint issued bearer token";
+        assert.equal(res.status, 401);
+        return "Google SSO endpoint rejected unverified token with HTTP 401";
       }),
       this.def("FNC-007", "Functional", "Patients API", "POST /api/patients/", "Create Patient Record via Backend API", "Critical", "Valid JWT", "POST /api/patients/ with patient demographics", "HTTP 201 and auto-generated patient_id", async () => {
         const res = await this.apiFetch("/api/patients/", {
@@ -456,11 +455,13 @@ export class RegeneraTrackWebE2ESuite {
         assert.equal(buf.subarray(0, 2).toString("ascii"), "PK", "Expected XLSX zip signature");
         return `Downloaded valid XLSX (${buf.length} bytes)`;
       }),
-      this.def("FNC-024", "Functional", "Settings API", "GET /api/settings/", "Retrieve System Settings Profile", "Medium", "FastAPI running", "GET /api/settings/", "HTTP 200 with hospital_name & ai_risk_threshold", async () => {
-        const res = await this.apiFetch("/api/settings/");
+      this.def("FNC-024", "Functional", "Settings API", "GET /api/settings/", "Retrieve System Settings Profile (Authenticated)", "Medium", "FastAPI running", "Verify unauthenticated GET returns 401 and authenticated GET /api/settings/ returns 200", "401 unauthenticated, 200 authenticated with hospital_name & ai_risk_threshold", async () => {
+        const unauth = await this.apiFetch("/api/settings/");
+        assert.equal(unauth.status, 401);
+        const res = await this.apiFetch("/api/settings/", { auth: true });
         assert.equal(res.status, 200);
         assert.ok(res.json.hospital_name);
-        return `Hospital='${res.json.hospital_name}', threshold=${res.json.ai_risk_threshold}`;
+        return `401 blocked unauth; Hospital='${res.json.hospital_name}', threshold=${res.json.ai_risk_threshold}`;
       }),
       this.def("FNC-025", "Functional", "Web Routing", "/", "Verify Unauthenticated Root Redirects to /login", "Critical", "Unauthenticated browser", "Open / and verify RequireAuth redirects to /login", "Browser URL resolves to /login", async () => {
         await this.mgr.open("/");
@@ -739,7 +740,7 @@ export class RegeneraTrackWebE2ESuite {
       }, true),
       this.def("VAL-004", "Validation", "Register Form", "/login (Register)", "Verify Register Form Enforces Required Full Name", "Medium", "On /login", "Open Register tab and check Full Name required attribute", "Full Name input has required attribute", async () => {
         await this.mgr.click(By.xpath("//button[contains(., 'Register')]"));
-        const req = await (await this.mgr.waitVisible(By.xpath("//input[@placeholder='Dr. Jane Smith']"))).getAttribute("required");
+        const req = await (await this.mgr.waitVisible(By.xpath("//input[@placeholder='Dr. Arjun Menon']"))).getAttribute("required");
         assert.notEqual(req, null);
         await this.mgr.click(By.xpath("//button[contains(., 'Sign In')]"));
         return "Full Name required attribute enforced";

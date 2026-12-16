@@ -3,9 +3,9 @@ import { BasePage } from "../core/basePage.js";
 
 export class UploadCBCTPage extends BasePage {
   locators = {
-    heading: By.xpath("//h2[contains(., 'CBCT Scan Image Module')]"),
+    heading: By.xpath("//h1[contains(., 'CBCT defect analysis')]"),
     fileInput: By.xpath("//input[@type='file']"),
-    proceedBtn: By.xpath("//button[contains(., 'Save CBCT & Proceed to Clinical Data')]"),
+    proceedBtn: By.xpath("//button[contains(., 'Accept and predict')]"),
   };
 
   async uploadScanAndProceed(filePath) {
@@ -16,7 +16,7 @@ export class UploadCBCTPage extends BasePage {
     const fi = await this.waitPresent(this.locators.fileInput);
     await fi.sendKeys(filePath);
     await this.click(this.locators.proceedBtn);
-    await this.waitUrlContains("/clinical-data", 25000);
+    await this.waitUrlContains("/prediction", 25000);
   }
 }
 

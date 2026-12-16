@@ -2,6 +2,7 @@ import { loadConfig } from "./config.js";
 import { AndroidAppiumManager, runPreflightChecks } from "./driverManager.js";
 import { RegeneraTrackAndroidE2ESuite } from "./e2eSuite.js";
 import { CATEGORIES, generateExcelAnalysisReport } from "./excelReport.js";
+import { generateTestResultsBundle } from "./publishReport.js";
 
 function printPreflight(preflight) {
   console.log("=== Appium Android E2E Pre-flight Check (Node.js) ===");
@@ -50,20 +51,32 @@ async function main() {
     results = await suite.runAll();
   }
 
+  const reportMetadata = {
+    reportTitle: "RegeneraTrack AI — Appium Mobile QA & Deployable Status Report (100+ Cases)",
+    environment: {
+      "Generated At": new Date().toISOString(),
+      "Build Number": config.buildNumber,
+      "Application Package": config.appPackage,
+      "Main Activity": config.appActivity,
+      "APK File": config.apkPath,
+      "Appium Server URL": config.appiumServerUrl,
+      "Connected Device(s)": preflight.connectedDevices.join(", ") || "None (Offline Audit Mode)",
+      "Execution Mode": ready && !offlineAudit ? "LIVE_APPIUM_NODEJS_E2E" : "OFFLINE_AUDIT_NO_DEVICE",
+    },
+  };
+
   const { xlsxPath, jsonPath, summary } = await generateExcelAnalysisReport({
     results,
-    metadata: {
-      reportTitle: "RegeneraTrack AI — Appium Mobile QA & Deployable Status Report (100+ Cases)",
-      environment: {
-        "Generated At": new Date().toISOString(),
-        "Application Package": config.appPackage,
-        "Main Activity": config.appActivity,
-        "APK File": config.apkPath,
-        "Appium Server URL": config.appiumServerUrl,
-        "Connected Device(s)": preflight.connectedDevices.join(", ") || "None (Offline Audit Mode)",
-        "Execution Mode": ready && !offlineAudit ? "LIVE_APPIUM_NODEJS_E2E" : "OFFLINE_AUDIT_NO_DEVICE",
-      },
-    },
+    metadata: reportMetadata,
+  });
+
+  const published = await generateTestResultsBundle({
+    results,
+    summary,
+    metadata: reportMetadata,
+    xlsxPath,
+    buildNumber: config.buildNumber,
+    pagesBaseUrl: config.pagesBaseUrl,
   });
 
   console.log("\n=== Appium Mobile QA Summary ===");
@@ -79,6 +92,9 @@ async function main() {
   }
   console.log(`  Excel Analysis Report: ${xlsxPath}`);
   console.log(`  JSON Summary: ${jsonPath}`);
+  console.log(`  Standardized Test Results: ${published.testResultsDir}`);
+  console.log(`  HTML Execution Report: ${published.htmlPath}`);
+  console.log(`  Markdown Summary: ${published.summaryPath}`);
 
   process.exit(summary.failed > 0 ? 1 : 0);
 }

@@ -19,9 +19,9 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 
 from database.connection import get_db
-from database.models import Patient, ClinicalData, Biomarker, CBCTFile, Prediction, AuditLog
+from database.models import Patient, ClinicalData, Biomarker, CBCTFile, Prediction, AuditLog, User
 from models.schemas import PredictionRequest, PredictionResponse
-from utils.security import get_current_user
+from utils.security import get_current_user, require_role, verify_patient_access
 
 router = APIRouter()
 
@@ -192,7 +192,7 @@ def run_multimodal_fusion_inference(
 def run_prediction(
     req: PredictionRequest,
     db: Session = Depends(get_db),
-    current_user: dict = Depends(get_current_user),
+    current_user: User = Depends(require_role(["doctor", "admin"])),
 ):
     """
     Run the AI Multimodal Fusion pipeline generating predictions & SHAP Explainable AI factors.
@@ -202,6 +202,7 @@ def run_prediction(
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND, detail="Patient not found"
         )
+    verify_patient_access(patient, current_user)
 
     # Fetch latest records if IDs not explicitly provided
     clinical = (
@@ -269,11 +270,14 @@ def run_prediction(
 def get_patient_predictions(
     patient_id: int,
     db: Session = Depends(get_db),
-    _: dict = Depends(get_current_user),
+    current_user: User = Depends(get_current_user),
 ):
     """
     Retrieve all historical prediction records for a patient.
     """
+    patient = db.query(Patient).filter(Patient.id == patient_id).first()
+    if patient and current_user.role != "researcher":
+        verify_patient_access(patient, current_user)
     return (
         db.query(Prediction)
         .filter(Prediction.patient_id == patient_id)
@@ -286,7 +290,7 @@ def get_patient_predictions(
 def get_prediction_by_id(
     id: int,
     db: Session = Depends(get_db),
-    _: dict = Depends(get_current_user),
+    current_user: User = Depends(get_current_user),
 ):
     """
     Retrieve single prediction result details by ID.
@@ -296,4 +300,7 @@ def get_prediction_by_id(
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND, detail="Prediction record not found"
         )
+    patient = db.query(Patient).filter(Patient.id == pred.patient_id).first()
+    if patient and current_user.role != "researcher":
+        verify_patient_access(patient, current_user)
     return pred

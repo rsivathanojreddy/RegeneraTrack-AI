@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { useToast } from "../context/ToastContext";
 import { useAuth } from "../context/AuthContext";
+import { useTheme } from "../context/ThemeContext";
 import {
   Settings as SettingsIcon,
   Sun,
@@ -16,10 +17,7 @@ import {
 export default function SettingsPage() {
   const { role } = useAuth();
   const { addToast } = useToast();
-
-  const [darkMode, setDarkMode] = useState(() => {
-    return localStorage.getItem("theme") === "dark";
-  });
+  const { darkMode, setDarkMode } = useTheme();
 
   const [settingsData, setSettingsData] = useState({
     hospital_name: "RegeneraTrack Dental Medical Center",
@@ -53,13 +51,6 @@ export default function SettingsPage() {
 
   const toggleDarkMode = (isDark) => {
     setDarkMode(isDark);
-    if (isDark) {
-      document.documentElement.classList.add("dark");
-      localStorage.setItem("theme", "dark");
-    } else {
-      document.documentElement.classList.remove("dark");
-      localStorage.setItem("theme", "light");
-    }
   };
 
   const handleSaveSettings = async (e) => {
