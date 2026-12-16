@@ -140,7 +140,7 @@ jobs:
             sleep 1
           done
           cat backend.log frontend.log || true
-          ERR_MSG=$(tail -n 15 backend.log frontend.log 2>/dev/null | tr '\r\n' '  ' | tr -cd 'a-zA-Z0-9 .:_/-()[]=' | head -c 240)
+          ERR_MSG=$(tail -n 15 backend.log frontend.log 2>/dev/null | tr '\r\n' '  ' | tr -cd 'a-zA-Z0-9 .:_/=-' | head -c 240 || true)
           echo "::error::Server startup timeout (backend=$B_OK frontend=$F_OK): $ERR_MSG"
           exit 1
 
@@ -164,16 +164,19 @@ jobs:
         run: |
           node -e '
             const fs = require("fs");
+            if (!fs.existsSync("reports")) process.exit(0);
             const files = fs.readdirSync("reports").filter(f => f.endsWith(".json")).sort();
             if (!files.length) process.exit(0);
             const data = JSON.parse(fs.readFileSync("reports/" + files[files.length - 1], "utf8"));
-            const fails = (data.results || []).filter(r => r.status === "FAIL");
+            const res = data.results || [];
+            const fails = res.filter(r => r.status === "FAIL");
             const s = data.summary || {};
             console.log(`Selenium Summary: Total=${s.total} Pass=${s.passed} Fail=${s.failed} Skip=${s.skipped}`);
             for (const f of fails) console.log(`FAIL ${f.testId} [${f.testName}]: ${f.actualResult}`);
             const out = process.env.GITHUB_STEP_SUMMARY;
             if (out) {
-              fs.appendFileSync(out, `## Web Selenium QA (${s.total} Cases)\n- Passed: ${s.passed} | Failed: ${s.failed} | Skipped: ${s.skipped}\n` + fails.map(f => `- **${f.testId}** (${f.testName}): ${f.actualResult}`).join("\n") + "\n");
+              const rows = res.map(r => `| \`${r.testId}\` | ${r.testName} | ${r.category} | ${r.status === "PASS" ? "PASS ✅" : r.status === "FAIL" ? "FAIL ❌" : "SKIP ⏸️"} | ${r.durationSec}s |`).join("\n");
+              fs.appendFileSync(out, `# 🌐 Web Selenium E2E Execution Summary\n\n- **Total Cases:** ${s.total}\n- **Passed:** ${s.passed}\n- **Failed:** ${s.failed}\n- **Skipped:** ${s.skipped}\n- **Executed Pass Rate:** ${s.passRateExecutedPct}%\n- **Deployable Status:** ${s.deployableStatus}\n\n| Test ID | Test Case Name | Category | Status | Duration |\n| :--- | :--- | :--- | :---: | :---: |\n${rows}\n`);
             }
           '
 
@@ -268,9 +271,9 @@ jobs:
           chmod +x gradlew
           if ! ./gradlew assembleDebug --no-daemon --console=plain > /tmp/gradle.log 2>&1; then
             cat /tmp/gradle.log
-            ERR_MSG=$(grep -E 'FAILURE:|What went wrong:|> |error:|Exception' /tmp/gradle.log | tr '\r\n' '  ' | tr -cd 'a-zA-Z0-9 .:_/-()[]=' | head -c 250)
+            ERR_MSG=$(grep -E 'FAILURE:|What went wrong:|> |error:|Exception' /tmp/gradle.log | tr '\r\n' '  ' | tr -cd 'a-zA-Z0-9 .:_/=-' | head -c 250 || true)
             if [ -z "$ERR_MSG" ]; then
-              ERR_MSG=$(tail -n 15 /tmp/gradle.log | tr '\r\n' '  ' | tr -cd 'a-zA-Z0-9 .:_/-()[]=' | head -c 250)
+              ERR_MSG=$(tail -n 15 /tmp/gradle.log | tr '\r\n' '  ' | tr -cd 'a-zA-Z0-9 .:_/=-' | head -c 250 || true)
             fi
             echo "::error::Gradle build failed: $ERR_MSG"
             exit 1
