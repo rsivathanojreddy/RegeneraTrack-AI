@@ -69,18 +69,24 @@ jobs:
           cat "../Test Results/Logs/backend-api.log" || true
           exit 1
 
-      - name: Setup Java 21 & Android SDK
+      - name: Setup Java 21 & Gradle
         uses: actions/setup-java@v4
         with:
           distribution: "temurin"
           java-version: "21"
 
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
       - name: Setup Android Environment
         run: |
-          echo "Using preinstalled ANDROID_HOME=${ANDROID_HOME:-/usr/local/lib/android/sdk}"
-          if [ -n "$ANDROID_HOME" ] && [ -d "$ANDROID_HOME/cmdline-tools/latest/bin" ]; then
-            yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null 2>&1 || true
-          fi
+          sudo chown -R "$USER":"$(id -gn)" "$ANDROID_HOME" || true
+          yes | sdkmanager --licenses >/dev/null 2>&1 || true
+          sdkmanager "platform-tools" "platforms;android-36" "build-tools;36.0.0"
+          echo "sdk.dir=$ANDROID_HOME" > frontend/android/local.properties
 
       - name: Build Frontend & Android Debug APK
         env:
@@ -128,7 +134,7 @@ jobs:
             adb devices
             adb install -r RegeneraTrack-AI.apk
 
-            appium --address 127.0.0.1 --port 4723 --relaxed-security > "Test Results/Logs/appium-server.log" 2>&1 &
+            appium --address 127.0.0.1 --port 4723 --relaxed-security --allow-insecure chromedriver_autodownload > "Test Results/Logs/appium-server.log" 2>&1 &
             APPIUM_PID=$!
             for i in $(seq 1 30); do
               if curl -s -f http://127.0.0.1:4723/status > /dev/null; then

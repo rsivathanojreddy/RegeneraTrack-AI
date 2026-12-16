@@ -104,9 +104,9 @@ export class RegeneraTrackAndroidE2ESuite {
         await this.mgr.click("//button[normalize-space()='Hide']");
         return "Mobile password toggle verified";
       }],
-      ["MOB-UIX-006", "Google SSO UX", "/login", "Verify Continue with Google Button Sizing & SVG Icon", "Medium", "WEBVIEW", async () => {
-        await this.mgr.waitVisible("//button[contains(., 'Continue with Google')]");
-        return "Google SSO button visible";
+      ["MOB-UIX-006", "Institutional SSO UX", "/login", "Verify Continue with institutional SSO Button & SVG Icon", "Medium", "WEBVIEW", async () => {
+        await this.mgr.waitVisible("//button[contains(., 'Continue with institutional SSO')]");
+        return "Institutional SSO button visible";
       }],
       ["MOB-UIX-007", "Modal UX", "/login", "Verify Forgot Password Mobile Modal Overlay & Cancel", "Medium", "WEBVIEW", async () => {
         await this.mgr.click("//button[contains(., 'Forgot password?')]");
@@ -114,11 +114,11 @@ export class RegeneraTrackAndroidE2ESuite {
         await this.mgr.click("//button[normalize-space()='Cancel']");
         return "Mobile Reset Password modal verified";
       }],
-      ["MOB-UIX-008", "Role Toggle UX", "/login (Register)", "Verify Mobile Role Buttons (doctor / researcher) Touch Highlight", "Medium", "WEBVIEW", async () => {
+      ["MOB-UIX-008", "Role Selector UX", "/login (Register)", "Verify Mobile Role Dropdown (Periodontist / Researcher) Selection", "Medium", "WEBVIEW", async () => {
         await this.mgr.click("//button[contains(., 'Register')]");
-        await this.mgr.click("//button[normalize-space()='researcher']");
+        await this.mgr.click("//select/option[@value='researcher']");
         await this.mgr.click("//button[contains(., 'Sign In')]");
-        return "Mobile role toggle highlight verified";
+        return "Mobile role dropdown verified";
       }],
       ["MOB-UIX-009", "SMS Form UX", "/login (SMS)", "Verify Mobile Tel Input Keyboard Type & Recaptcha Container", "Medium", "WEBVIEW", async () => {
         await this.mgr.click("//button[contains(., 'SMS')]");
@@ -199,7 +199,7 @@ export class RegeneraTrackAndroidE2ESuite {
       this.def("MOB-FNC-005", "Functional", "Mobile Auth", "/login", "Verify Register Tab Submission UI Flow", "High", "WEBVIEW", "On /login", "Fill Register form fields without submitting duplicate", "Inputs accept doctor name, email & password", async () => {
         this.requireDriver();
         await this.mgr.click("//button[contains(., 'Register')]");
-        await this.mgr.fill("//input[@placeholder='Dr. Jane Smith']", "Dr. Mobile Test");
+        await this.mgr.fill("//input[@placeholder='Dr. Arjun Menon']", "Dr. Mobile Test");
         await this.mgr.click("//button[contains(., 'Sign In')]");
         return "Register inputs verified";
       }),

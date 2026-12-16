@@ -32,12 +32,18 @@ jobs:
           distribution: "temurin"
           java-version: "21"
 
-      - name: Verify Preinstalled Android SDK
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android SDK Platform 36 & Accept Licenses
         run: |
-          echo "Using preinstalled ANDROID_HOME=${ANDROID_HOME:-/usr/local/lib/android/sdk}"
-          if [ -n "$ANDROID_HOME" ] && [ -d "$ANDROID_HOME/cmdline-tools/latest/bin" ]; then
-            yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null 2>&1 || true
-          fi
+          sudo chown -R "$USER":"$(id -gn)" "$ANDROID_HOME" || true
+          yes | sdkmanager --licenses >/dev/null 2>&1 || true
+          sdkmanager "platform-tools" "platforms;android-36" "build-tools;36.0.0"
+          echo "sdk.dir=$ANDROID_HOME" > frontend/android/local.properties
 
       - name: Build Capacitor Web Assets & Android APK
         working-directory: frontend

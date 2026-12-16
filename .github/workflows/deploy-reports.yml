@@ -106,9 +106,22 @@ jobs:
           cp -r reports/* ../frontend/dist/reports/
 
       - name: Configure GitHub Pages
+        id: configure_pages
+        continue-on-error: true
         uses: actions/configure-pages@v5
         with:
           enablement: true
+
+      - name: Verify GitHub Pages Enabled
+        if: steps.configure_pages.outcome != 'success'
+        run: |
+          {
+            echo "### GitHub Pages Setup Required"
+            echo "GitHub Actions token cannot create a new Pages site until enabled once by a repository admin."
+            echo "Go to **Repository Settings -> Pages -> Build and deployment -> Source** and select **GitHub Actions**, then re-run this workflow."
+          } >> "$GITHUB_STEP_SUMMARY"
+          echo "::error::Enable GitHub Pages in Settings -> Pages -> Source: GitHub Actions, then re-run."
+          exit 1
 
       - name: Upload GitHub Pages Artifact
         uses: actions/upload-pages-artifact@v3
