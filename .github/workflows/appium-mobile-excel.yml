@@ -1,0 +1,116 @@
+name: "📱 Appium Mobile Audit & Report Verification Pipeline"
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  appium-mobile-audit:
+    name: "📱 Build APK, Verify 105-Case Appium Report & API Suite"
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres_ci_password
+          POSTGRES_DB: regeneratrack
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    steps:
+      - name: "📥 Stage 1: Checkout Repository"
+        uses: actions/checkout@v4
+
+      - name: "🟢 Stage 2: Setup Node.js 22, Python 3.11 & Java 21"
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+          cache-dependency-path: backend/requirements.txt
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: "temurin"
+          java-version: "21"
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: "🤖 Stage 3: Install Android SDK Platform 36 & Licenses"
+        run: |
+          SDK_DIR="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          echo "ANDROID_HOME=$SDK_DIR" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK_DIR" >> "$GITHUB_ENV"
+          sudo chown -R "$USER":"$(id -gn)" "$SDK_DIR" || true
+          SDKMANAGER=$(command -v sdkmanager || find "$SDK_DIR/cmdline-tools" -name sdkmanager -type f 2>/dev/null | head -n 1 || true)
+          if [ -n "$SDKMANAGER" ]; then
+            yes | "$SDKMANAGER" --sdk_root="$SDK_DIR" --licenses >/dev/null 2>&1 || true
+            "$SDKMANAGER" --sdk_root="$SDK_DIR" "platform-tools" "platforms;android-36" "build-tools;36.0.0"
+            yes | "$SDKMANAGER" --sdk_root="$SDK_DIR" --licenses >/dev/null 2>&1 || true
+          fi
+          echo "sdk.dir=$SDK_DIR" > frontend/android/local.properties
+
+      - name: "🚀 Stage 4: Launch FastAPI Server (PostgreSQL / Supabase)"
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL || 'postgresql://postgres:postgres_ci_password@127.0.0.1:5432/regeneratrack' }}
+          DEBUG: "False"
+        run: |
+          pip install -r backend/requirements.txt
+          (cd backend && python -m uvicorn main:app --host 127.0.0.1 --port 8000 > ../backend.log 2>&1 &)
+          for i in $(seq 1 30); do
+            if curl -sf http://127.0.0.1:8000/api/health >/dev/null; then
+              exit 0
+            fi
+            sleep 1
+          done
+          cat backend.log || true
+          exit 1
+
+      - name: "🔨 Stage 5: Build Capacitor APK & Run 105-Case Appium Offline Audit"
+        env:
+          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
+        run: |
+          cd frontend
+          npm ci
+          npm run build
+          npx cap sync android
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon --console=plain
+          cp app/build/outputs/apk/debug/app-debug.apk ../../RegeneraTrack-AI.apk
+          cd ../../appium-tests
+          npm ci
+          npm run verify-report
+          BUILD_NUMBER="${{ github.run_number }}" APPIUM_APK_PATH="${{ github.workspace }}/RegeneraTrack-AI.apk" npm run audit:offline
+
+      - name: "📦 Stage 6: Upload Appium Offline Excel & HTML Artifacts"
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Appium-Mobile-Excel-Analysis-Report
+          path: |
+            Test Results/
+            appium-tests/reports/
+          retention-days: 30
+
+      - name: "📢 Stage 7: Publish Appium Mobile Summary"
+        if: always()
+        run: |
+          if [ -f "Test Results/Summary/summary.md" ]; then
+            cat "Test Results/Summary/summary.md" >> "$GITHUB_STEP_SUMMARY"
+          fi

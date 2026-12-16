@@ -32,10 +32,10 @@ jobs:
       - name: "📥 Stage 1: Checkout Repository"
         uses: actions/checkout@v4
 
-      - name: "🟢 Stage 2: Setup Node.js 20"
+      - name: "🟢 Stage 2: Setup Node.js 22"
         uses: actions/setup-node@v4
         with:
-          node-version: "20"
+          node-version: "22"
           cache: "npm"
           cache-dependency-path: frontend/package-lock.json
 
@@ -102,11 +102,11 @@ jobs:
           echo "::warning::GitHub Pages at $URL returned HTTP $CODE. Enable Repository Settings -> Pages -> Source: Deploy from a branch (gh-pages / root) to activate live E2E runs."
           exit 0
 
-      - name: Setup Node.js 20
+      - name: Setup Node.js 22
         if: steps.check_live.outputs.available == 'true'
         uses: actions/setup-node@v4
         with:
-          node-version: "20"
+          node-version: "22"
 
       - name: Configure Chrome Browser
         if: steps.check_live.outputs.available == 'true'
