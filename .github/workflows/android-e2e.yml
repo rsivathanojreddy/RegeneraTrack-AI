@@ -88,6 +88,7 @@ jobs:
           if [ -n "$SDKMANAGER" ]; then
             yes | "$SDKMANAGER" --sdk_root="$SDK_DIR" --licenses >/dev/null 2>&1 || true
             "$SDKMANAGER" --sdk_root="$SDK_DIR" "platform-tools" "platforms;android-36" "build-tools;36.0.0"
+            yes | "$SDKMANAGER" --sdk_root="$SDK_DIR" --licenses >/dev/null 2>&1 || true
           fi
           echo "sdk.dir=$SDK_DIR" > frontend/android/local.properties
 
@@ -102,7 +103,11 @@ jobs:
           npx cap sync android
           cd android
           chmod +x gradlew
-          ./gradlew assembleDebug --no-daemon
+          if ! ./gradlew assembleDebug --no-daemon --console=plain > /tmp/gradle.log 2>&1; then
+            cat /tmp/gradle.log
+            echo "::error::Gradle build failed: $(tail -n 25 /tmp/gradle.log | tr '\n' ' ')"
+            exit 1
+          fi
           cp app/build/outputs/apk/debug/app-debug.apk ../../RegeneraTrack-AI.apk
 
       - name: Install Appium 2 & UiAutomator2 Driver
