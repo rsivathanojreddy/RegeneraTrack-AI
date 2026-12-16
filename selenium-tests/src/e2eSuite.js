@@ -680,7 +680,7 @@ export class RegeneraTrackWebE2ESuite {
       }),
       this.def("UNT-016", "Unit", "Backend Security", "utils/security.py", "Verify JWT Token Creation & Decoding Claims", "High", "Backend venv present", "Create JWT with sub/role and decode with SECRET_KEY", "Decoded sub and role claims match input", async () => {
         const out = this.runBackendPython(
-          "from jose import jwt; from config import settings; from utils.security import create_access_token; tok = create_access_token({'sub': 'unit@test.ai', 'role': 'doctor'}); p = jwt.decode(tok, settings.SECRET_KEY, algorithms=[settings.ALGORITHM]); assert p['sub'] == 'unit@test.ai' and p['role'] == 'doctor'; print('jwt ok')"
+          "import jwt; from config import settings; from utils.security import create_access_token; tok = create_access_token({'sub': 'unit@test.ai', 'role': 'doctor'}); p = jwt.decode(tok, settings.SECRET_KEY, algorithms=[settings.ALGORITHM]); assert p['sub'] == 'unit@test.ai' and p['role'] == 'doctor'; print('jwt ok')"
         );
         assert.ok(out.includes("jwt ok"));
         return out;
