@@ -225,6 +225,38 @@ export class RegeneraTrackWebE2ESuite {
         await this.mgr.waitVisible(By.xpath("//button[contains(., 'Download Official PDF')]"));
         return "Medical Report UI verified";
       }),
+      this.def("UIX-023", "UI/UX", "Login SVG", "/login", "Verify Tooth Vector Brand Mark Rendered with Valid Geometry", "Low", "On /login", "Open /login and inspect brand SVG bounding box", "SVG dimensions > 10x10px", async () => {
+        await this.mgr.open("/login");
+        await this.mgr.waitVisible(By.xpath("//h1[contains(., 'RegeneraTrack')]"));
+        const box = await this.mgr.driver.executeScript("return document.querySelector('#root svg')?.getBoundingClientRect();");
+        assert.ok(box && box.width > 10 && box.height > 10, `Unexpected SVG box: ${JSON.stringify(box)}`);
+        return `Brand SVG box ${Math.round(box.width)}x${Math.round(box.height)}px`;
+      }),
+      this.def("UIX-024", "UI/UX", "Reset Modal UX", "/login", "Verify Reset Password Modal Email Field Accepts Input", "Medium", "On /login", "Open Reset Password modal, type email, verify value, then cancel", "Email input updates and cancels cleanly", async () => {
+        await this.mgr.open("/login");
+        await this.mgr.click(By.xpath("//button[contains(., 'Forgot password?')]"));
+        await this.mgr.waitVisible(By.xpath("//h3[contains(., 'Reset Password')]"));
+        const modalInput = await this.mgr.waitVisible(By.xpath("//h3[contains(., 'Reset Password')]/..//input[@type='email']"));
+        await modalInput.sendKeys("reset.check@regeneratrack.ai");
+        assert.equal(await modalInput.getAttribute("value"), "reset.check@regeneratrack.ai");
+        await this.mgr.click(By.xpath("//button[normalize-space()='Cancel']"));
+        return "Reset Password modal email binding verified";
+      }),
+      this.def("UIX-025", "UI/UX", "Submit CTA UX", "/login", "Verify Primary Submit Button Enabled & Accessible", "Medium", "On /login", "Inspect primary submit button visibility and enabled state", "Submit button visible and enabled", async () => {
+        await this.mgr.open("/login");
+        const btn = await this.mgr.waitVisible(By.xpath("//button[@type='submit']"));
+        assert.equal(await btn.isEnabled(), true);
+        return `Primary submit CTA='${(await btn.getText()).trim()}'`;
+      }),
+      this.def("UIX-026", "UI/UX", "Register Inputs UX", "/login (Register)", "Verify Register Tab Email & Password Inputs Render with Required", "Medium", "On /login", "Switch to Register tab and check email/password required attrs", "Both email and password required attributes present", async () => {
+        await this.mgr.open("/login");
+        await this.mgr.click(By.xpath("//button[contains(., 'Register')]"));
+        const emailReq = await (await this.mgr.waitVisible(By.xpath("//input[@type='email']"))).getAttribute("required");
+        const pwdReq = await (await this.mgr.waitVisible(By.xpath("//input[@placeholder='••••••••••••']"))).getAttribute("required");
+        assert.ok(emailReq !== null && pwdReq !== null);
+        await this.mgr.click(By.xpath("//button[contains(., 'Sign In')]"));
+        return "Register tab required attributes verified";
+      }),
     ];
   }
 
@@ -577,6 +609,134 @@ export class RegeneraTrackWebE2ESuite {
         this.authenticated = false;
         return "Logged out and returned to /login";
       }),
+      this.def("FNC-039", "Functional", "Patients API", "GET /api/patients/?search=", "Search Patients by Query & Confirm Match Returned", "High", "Patient created", "GET /api/patients/?search=API QA Patient", "HTTP 200 array contains matching patient", async () => {
+        const res = await this.apiFetch(`/api/patients/?search=${encodeURIComponent(this.uniqueSuffix)}`, { auth: true });
+        assert.equal(res.status, 200);
+        assert.ok(Array.isArray(res.json) && res.json.some((p) => p.id === this.apiPatientId));
+        return `Search matched ${res.json.length} record(s)`;
+      }),
+      this.def("FNC-040", "Functional", "Patients API", "GET /api/patients/?search=NONE", "Search Non-Existent Patient Term Returns Empty List", "Medium", "Valid JWT", "GET /api/patients/?search=NONEXISTENT_XYZ_99999", "HTTP 200 empty array", async () => {
+        const res = await this.apiFetch("/api/patients/?search=NONEXISTENT_XYZ_99999", { auth: true });
+        assert.equal(res.status, 200);
+        assert.deepEqual(res.json, []);
+        return "Search returned empty list cleanly";
+      }),
+      this.def("FNC-041", "Functional", "Clinical API", "POST /api/clinical-data/", "Record Follow-Up Clinical Visit & Verify Multiple Entries", "High", "Patient created", "POST second clinical record with improved pocket_depth=4.1", "HTTP 201 and GET returns >=2 entries", async () => {
+        const post = await this.apiFetch("/api/clinical-data/", {
+          method: "POST",
+          auth: true,
+          body: { patient_id: this.apiPatientId, pocket_depth: 4.1, clinical_attachment_loss: 4.3, tooth_mobility: 0, furcation_involvement: 0, tooth_number: "14" },
+        });
+        assert.equal(post.status, 201);
+        const list = await this.apiFetch(`/api/clinical-data/${this.apiPatientId}`, { auth: true });
+        assert.equal(list.status, 200);
+        assert.ok(list.json.length >= 2);
+        return `Recorded follow-up; total clinical records=${list.json.length}`;
+      }),
+      this.def("FNC-042", "Functional", "Biomarkers API", "POST /api/biomarkers/", "Record Follow-Up Biomarker Assay & Verify Multiple Entries", "High", "Patient created", "POST second biomarker assay with lower MMP-8 & higher Vit D", "HTTP 201 and GET returns >=2 entries", async () => {
+        const post = await this.apiFetch("/api/biomarkers/", {
+          method: "POST",
+          auth: true,
+          body: { patient_id: this.apiPatientId, il_6: 2.1, il_1beta: 8.5, tnf_alpha: 4.9, mmp_8: 68.0, crp: 1.1, vitamin_d: 40.0, hba1c: 5.3, opg: 205.0, rankl: 22.0 },
+        });
+        assert.equal(post.status, 201);
+        const list = await this.apiFetch(`/api/biomarkers/${this.apiPatientId}`, { auth: true });
+        assert.equal(list.status, 200);
+        assert.ok(list.json.length >= 2);
+        return `Recorded follow-up; total biomarker records=${list.json.length}`;
+      }),
+      this.def("FNC-043", "Functional", "AI Prediction API", "POST /api/predictions/predict", "Execute Second Longitudinal Prediction & Compare Timeline", "High", "Follow-up clinical & biomarker recorded", "POST /api/predictions/predict and verify longitudinal list >=2", "HTTP 201 and GET returns >=2 predictions", async () => {
+        const res = await this.apiFetch("/api/predictions/predict", {
+          method: "POST",
+          auth: true,
+          body: { patient_id: this.apiPatientId, cbct_file_id: this.apiCbctId },
+        });
+        assert.equal(res.status, 201);
+        const hist = await this.apiFetch(`/api/predictions/${this.apiPatientId}`, { auth: true });
+        assert.equal(hist.status, 200);
+        assert.ok(hist.json.length >= 2);
+        return `Timeline has ${hist.json.length} prediction(s); latest=${res.json.success_probability}%`;
+      }),
+      this.def("FNC-044", "Functional", "CBCT API", "GET /api/cbct/{patient_id}", "Verify Uploaded CBCT Study Filename & Preprocessing Status", "Medium", "CBCT uploaded", "Inspect CBCT study metadata fields", "Contains file_path and preprocessing_status=enhanced", async () => {
+        const res = await this.apiFetch(`/api/cbct/${this.apiPatientId}`, { auth: true });
+        assert.equal(res.status, 200);
+        assert.ok(res.json[0].file_path && res.json[0].preprocessing_status);
+        return `CBCT file_path=${res.json[0].file_path}, status=${res.json[0].preprocessing_status}`;
+      }),
+      this.def("FNC-045", "Functional", "Reports API", "GET /api/reports/patient/{id}", "List Generated Medical Reports for Patient", "High", "Report created", "GET /api/reports/patient/{patient_id}", "HTTP 200 array contains >=1 report", async () => {
+        const res = await this.apiFetch(`/api/reports/patient/${this.apiPatientId}`, { auth: true });
+        assert.equal(res.status, 200);
+        assert.ok(Array.isArray(res.json) && res.json.length >= 1);
+        return `Patient reports count=${res.json.length}`;
+      }),
+      this.def("FNC-046", "Functional", "Reports API", "GET /api/reports/pdf/{id}", "Generate & Download Official Clinical PDF Report", "Critical", "Prediction & report exist", "GET /api/reports/pdf/{patient_id} and inspect %PDF header", "HTTP 200 valid PDF binary stream", async () => {
+        const resp = await fetch(`${this.cfg.apiUrl}/api/reports/pdf/${this.apiPatientId}`, {
+          headers: { Authorization: `Bearer ${this.apiToken}` },
+        });
+        assert.equal(resp.status, 200);
+        const buf = Buffer.from(await resp.arrayBuffer());
+        assert.equal(buf.subarray(0, 4).toString("ascii"), "%PDF", "Expected %PDF signature");
+        return `Downloaded valid PDF (${buf.length} bytes)`;
+      }),
+      this.def("FNC-047", "Functional", "Analytics API", "GET /api/analytics/export/csv", "Export Patient Predictions Cohort CSV File", "High", "Patient & prediction exist", "GET /api/analytics/export/csv with Bearer token", "HTTP 200 CSV containing headers & patient data", async () => {
+        const resp = await fetch(`${this.cfg.apiUrl}/api/analytics/export/csv`, {
+          headers: { Authorization: `Bearer ${this.apiToken}` },
+        });
+        assert.equal(resp.status, 200);
+        const csv = await resp.text();
+        assert.ok(csv.includes("Patient ID,Full Name") && csv.includes(this.uniqueSuffix));
+        return `Exported CSV (${csv.split(/\r?\n/).filter(Boolean).length} lines)`;
+      }),
+      this.def("FNC-048", "Functional", "Auth API", "POST /api/auth/forgot-password", "Verify Forgot Password API Anti-Enumeration Generic Response", "Medium", "FastAPI running", "POST /api/auth/forgot-password with registered & unknown email", "Both return HTTP 200 identical generic message", async () => {
+        const r1 = await this.apiFetch("/api/auth/forgot-password", { method: "POST", body: { email: apiEmail } });
+        const r2 = await this.apiFetch("/api/auth/forgot-password", { method: "POST", body: { email: "nobody.unknown@regeneratrack.ai" } });
+        assert.equal(r1.status, 200);
+        assert.equal(r2.status, 200);
+        assert.equal(r1.json.message, r2.json.message);
+        return "Anti-enumeration forgot-password response verified";
+      }),
+      this.def("FNC-049", "Functional", "RBAC Security", "PUT /api/settings/", "Verify Non-Admin Doctor Blocked from Updating System Settings (403)", "Critical", "Doctor JWT", "PUT /api/settings/ with doctor JWT", "HTTP 403 Forbidden", async () => {
+        const res = await this.apiFetch("/api/settings/", {
+          method: "PUT",
+          auth: true,
+          body: { hospital_name: "Unauthorized Rename" },
+        });
+        assert.equal(res.status, 403);
+        return "HTTP 403 enforced on settings write";
+      }),
+      this.def("FNC-050", "Functional", "Upload Guard", "GET /uploads/{file}", "Verify Missing Scan Upload Returns 404 Authenticated & 401 Unauthenticated", "High", "Valid JWT", "GET /uploads/nonexistent_scan.dcm with & without JWT", "401 without JWT, 404 with JWT", async () => {
+        const unauth = await this.apiFetch("/uploads/nonexistent_scan.dcm");
+        assert.equal(unauth.status, 401);
+        const authRes = await this.apiFetch("/uploads/nonexistent_scan.dcm", { auth: true });
+        assert.equal(authRes.status, 404);
+        return "Authenticated upload guard verified (401 unauth, 404 missing)";
+      }),
+      this.def("FNC-051", "Functional", "Security Headers", "GET /api/health", "Verify Security Hardening Headers Present on API Responses", "High", "FastAPI running", "Inspect X-Content-Type-Options, X-Frame-Options, CSP headers", "All hardening headers present", async () => {
+        const resp = await fetch(`${this.cfg.apiUrl}/api/health`);
+        assert.equal(resp.headers.get("x-content-type-options"), "nosniff");
+        assert.equal(resp.headers.get("x-frame-options"), "DENY");
+        assert.ok((resp.headers.get("content-security-policy") || "").includes("default-src 'self'"));
+        return "nosniff, DENY, and CSP headers verified";
+      }),
+      this.def("FNC-052", "Functional", "Patients API", "DELETE /api/patients/{id}", "Create & Delete Temporary Patient Record & Confirm 404 Cleanup", "High", "Valid JWT", "POST temporary patient, DELETE it, verify GET returns 404", "201 -> 204 -> 404", async () => {
+        const cr = await this.apiFetch("/api/patients/", {
+          method: "POST",
+          auth: true,
+          body: { full_name: `Delete Me ${this.uniqueSuffix}`, age: 35, gender: "Male", date_of_birth: "1991-01-01" },
+        });
+        assert.equal(cr.status, 201);
+        const del = await this.apiFetch(`/api/patients/${cr.json.id}`, { method: "DELETE", auth: true });
+        assert.equal(del.status, 204);
+        const check = await this.apiFetch(`/api/patients/${cr.json.id}`, { auth: true });
+        assert.equal(check.status, 404);
+        return `Deleted temp patient id=${cr.json.id} cleanly`;
+      }),
+      this.def("FNC-053", "Functional", "Analytics API", "GET /api/analytics/summary", "Verify Analytics Risk Distribution Structure & Counts", "Medium", "Predictions exist", "Inspect risk_distribution array from /api/analytics/summary", "Contains valid risk summary object", async () => {
+        const res = await this.apiFetch("/api/analytics/summary", { auth: true });
+        assert.equal(res.status, 200);
+        assert.ok(res.json.risk_distribution && res.json.total_predictions >= 2);
+        return `Analytics total_predictions=${res.json.total_predictions}`;
+      }),
     ];
   }
 
@@ -705,12 +865,94 @@ export class RegeneraTrackWebE2ESuite {
         assert.ok(src.includes('const safeRole = requestedRole === "admin" ? "doctor" : requestedRole;'));
         return "Verified privilege-escalation guard in AuthContext.jsx";
       }),
-      this.def("UNT-020", "Unit", "Test Suite Integrity", "e2eSuite.js", "Verify >100 Unique Test Cases with Zero Duplicate IDs", "High", "Suite built", "Validate total count > 100 and Set(testId).size === total", "More than 100 unique test IDs & names", async () => {
+      this.def("UNT-020", "Unit", "Test Suite Integrity", "e2eSuite.js", "Verify >150 Unique Test Cases with Zero Duplicate IDs", "High", "Suite built", "Validate total count > 150 and Set(testId).size === total", "More than 150 unique test IDs & names", async () => {
         const cases = this.buildCases();
-        assert.ok(cases.length > 100, `Expected >100 cases, got ${cases.length}`);
+        assert.ok(cases.length > 150, `Expected >150 cases, got ${cases.length}`);
         assert.equal(new Set(cases.map((c) => c.testId)).size, cases.length, "Duplicate Test ID found");
         assert.equal(new Set(cases.map((c) => c.testName)).size, cases.length, "Duplicate Test Name found");
         return `Verified ${cases.length} unique test IDs and names`;
+      }),
+      this.def("UNT-021", "Unit", "AI Fusion Logic", "High Risk Band", "Verify Severe Input Triggers High Risk Tier (<45%)", "High", "Pure JS unit test", "Run computePredictionFormula with heavy_smoker, type_1, pd=9.0, mmp8=170", "riskLevel === 'High' and successProbability < 45", async () => {
+        const out = computePredictionFormula({ smoking: "heavy_smoker", diabetes: "type_1", pd: 9.0, mmp8: 170 });
+        assert.equal(out.riskLevel, "High");
+        assert.ok(out.successProbability < 45.0);
+        return `High-risk prob=${out.successProbability}%`;
+      }),
+      this.def("UNT-022", "Unit", "AI Fusion Logic", "Lower Clamp", "Verify Success Probability Lower Clamp (>=10.0%)", "Medium", "Pure JS unit test", "Run worst-case inputs", "successProbability >= 10.0", async () => {
+        const out = computePredictionFormula({ smoking: "heavy_smoker", diabetes: "type_1", pd: 12.0, mmp8: 300 });
+        assert.ok(out.successProbability >= 10.0);
+        return `Lower clamped prob=${out.successProbability}%`;
+      }),
+      this.def("UNT-023", "Unit", "Excel Reporter", "computeMetrics(SKIP)", "Verify Executed Pass Rate Ignores Optional Skipped Cases", "Medium", "Pure JS unit test", "Call computeMetrics with 2 PASS and 1 SKIP", "passRateExecutedPct === 100 and deployableStatus contains DEPLOYABLE", async () => {
+        const m = computeMetrics([
+          { category: "UI/UX", status: "PASS", durationSec: 1.0 },
+          { category: "Functional", status: "PASS", durationSec: 1.0 },
+          { category: "Functional", status: "SKIP", durationSec: 0.1 },
+        ]);
+        assert.equal(m.passRateExecutedPct, 100);
+        assert.equal(m.skipped, 1);
+        return `ExecutedPassRate=${m.passRateExecutedPct}%, skipped=${m.skipped}`;
+      }),
+      this.def("UNT-024", "Unit", "Backend Security", "hash_password()", "Verify Bcrypt Produces Distinct Salts for Identical Passwords", "High", "Backend Python env", "Hash identical plaintext twice", "h1 != h2 and both verify True", async () => {
+        const out = this.runBackendPython(
+          "from utils.security import hash_password, verify_password; h1=hash_password('SamePass!9'); h2=hash_password('SamePass!9'); assert h1 != h2 and verify_password('SamePass!9', h1) and verify_password('SamePass!9', h2); print('salt unique ok')"
+        );
+        assert.ok(out.includes("salt unique ok"));
+        return out;
+      }),
+      this.def("UNT-025", "Unit", "Backend Security", "PyJWT Expiry", "Verify Expired JWT Raises ExpiredSignatureError", "Critical", "Backend Python env", "Encode token with negative timedelta and decode", "Raises ExpiredSignatureError", async () => {
+        const out = this.runBackendPython(
+          "from datetime import timedelta; import jwt; from config import settings; from utils.security import create_access_token; t=create_access_token({'sub':'exp@t.ai'}, timedelta(seconds=-5));\ntry:\n jwt.decode(t, settings.SECRET_KEY, algorithms=[settings.ALGORITHM]); raise AssertionError('should fail')\nexcept jwt.ExpiredSignatureError:\n print('expired rejected ok')"
+        );
+        assert.ok(out.includes("expired rejected ok"));
+        return out;
+      }),
+      this.def("UNT-026", "Unit", "Backend Security", "PyJWT Key Check", "Verify Wrong Secret Key Raises InvalidSignatureError", "Critical", "Backend Python env", "Decode valid JWT with wrong secret", "Raises InvalidSignatureError", async () => {
+        const out = this.runBackendPython(
+          "import jwt; from config import settings; from utils.security import create_access_token; t=create_access_token({'sub':'k@t.ai'});\ntry:\n jwt.decode(t, 'wrong-secret-key-xyz-000000000000', algorithms=[settings.ALGORITHM]); raise AssertionError('should fail')\nexcept jwt.InvalidSignatureError:\n print('wrong key rejected ok')"
+        );
+        assert.ok(out.includes("wrong key rejected ok"));
+        return out;
+      }),
+      this.def("UNT-027", "Unit", "Database Config", "_resolve_database_url()", "Verify postgres:// URI Normalized to postgresql+psycopg://", "High", "Backend Python env", "Test _resolve_database_url() normalization", "Converts postgres:// cleanly", async () => {
+        const out = this.runBackendPython(
+          "import os, config; os.environ['SUPABASE_DB_URL']='postgres://u:p@h:5432/db'; u=config._resolve_database_url(); os.environ.pop('SUPABASE_DB_URL', None); assert u.startswith('postgresql+psycopg://'); print('db url norm ok')"
+        );
+        assert.ok(out.includes("db url norm ok"));
+        return out;
+      }),
+      this.def("UNT-028", "Unit", "CSV Sanitization", "_safe_cell()", "Verify CSV Formula Injection Payloads Neutralized with Leading Quote", "High", "Backend Python env", "Test =, +, -, @ prefixes in _safe_cell()", "All neutralized with leading apostrophe", async () => {
+        const out = this.runBackendPython(
+          "from routes.analytics import _safe_cell; assert _safe_cell('=SUM(A1)') == \"'=SUM(A1)\"; assert _safe_cell('+cmd') == \"'+cmd\"; assert _safe_cell('-1') == \"'-1\"; assert _safe_cell('@calc') == \"'@calc\"; print('csv injection safe ok')"
+        );
+        assert.ok(out.includes("csv injection safe ok"));
+        return out;
+      }),
+      this.def("UNT-029", "Unit", "Magic Bytes", "_has_valid_magic_bytes()", "Verify CBCT Upload Rejects Executable MZ Header & Accepts PNG/DICOM", "High", "Backend Python env", "Test PNG, DICOM, and MZ headers", "Valid formats accepted, MZ rejected", async () => {
+        const out = this.runBackendPython(
+          "from routes.cbct import _has_valid_magic_bytes; assert _has_valid_magic_bytes(b'\\x89PNG\\r\\n\\x1a\\n000', '.png'); assert _has_valid_magic_bytes(b'DICM000', '.dcm'); assert not _has_valid_magic_bytes(b'MZ\\x90\\x00', '.png'); print('magic bytes ok')"
+        );
+        assert.ok(out.includes("magic bytes ok"));
+        return out;
+      }),
+      this.def("UNT-030", "Unit", "Backend AI Engine", "Modality Confidence", "Verify CBCT Imaging Modality Increases AI Confidence Score", "Medium", "Backend Python env", "Compare confidence with has_cbct=True vs False", "conf_with > conf_without", async () => {
+        const out = this.runBackendPython(
+          "from types import SimpleNamespace; from routes.predictions import run_multimodal_fusion_inference; p=SimpleNamespace(smoking_status='non_smoker', diabetes_status='none'); c=SimpleNamespace(pocket_depth=5.0, clinical_attachment_loss=5.0, tooth_mobility=0, furcation_involvement=0); b=SimpleNamespace(mmp_8=90, il_1beta=10, rankl=20, opg=200, vitamin_d=35, hba1c=5.4); _,_,c1,_,_,_,_=run_multimodal_fusion_inference(p,c,b,False); _,_,c2,_,_,_,_=run_multimodal_fusion_inference(p,c,b,True); assert c2 > c1; print(f'{c2} > {c1}')"
+        );
+        assert.ok(out.includes(">"));
+        return `Confidence boost verified (${out})`;
+      }),
+      this.def("UNT-031", "Unit", "Backend AI Engine", "Vitamin D Modality", "Verify Optimal Vitamin D (>=30) Improves Regeneration Probability", "Medium", "Backend Python env", "Compare Vit D=38 vs Vit D=15", "prob_good > prob_low", async () => {
+        const out = this.runBackendPython(
+          "from types import SimpleNamespace; from routes.predictions import run_multimodal_fusion_inference; p=SimpleNamespace(smoking_status='non_smoker', diabetes_status='none'); c=SimpleNamespace(pocket_depth=5.5, clinical_attachment_loss=6.0, tooth_mobility=0, furcation_involvement=0); b_low=SimpleNamespace(mmp_8=90, il_1beta=10, rankl=20, opg=200, vitamin_d=15, hba1c=5.5); b_hi=SimpleNamespace(mmp_8=90, il_1beta=10, rankl=20, opg=200, vitamin_d=38, hba1c=5.5); p1,*_=run_multimodal_fusion_inference(p,c,b_low,False); p2,*_=run_multimodal_fusion_inference(p,c,b_hi,False); assert p2 > p1; print(f'{p2} > {p1}')"
+        );
+        assert.ok(out.includes(">"));
+        return `Vitamin D uplift verified (${out})`;
+      }),
+      this.def("UNT-032", "Unit", "Theme Engine", "ThemeContext.jsx", "Verify Light & Dark Mode Toggle Persistence Uses localStorage", "Medium", "Source file present", "Inspect ThemeContext.jsx localStorage & .dark class toggle", "Uses localStorage 'theme' & classList", async () => {
+        const src = fs.readFileSync(path.join(PROJECT_ROOT, "frontend/src/context/ThemeContext.jsx"), "utf-8");
+        assert.ok(src.includes("localStorage") && src.includes("dark"));
+        return "ThemeContext persistence & dark class verified";
       }),
     ];
   }
@@ -878,6 +1120,99 @@ export class RegeneraTrackWebE2ESuite {
         const allowOrigin = resp.headers.get("access-control-allow-origin");
         assert.ok(allowOrigin === "http://localhost:5173" || allowOrigin === "*");
         return `CORS allow-origin=${allowOrigin}`;
+      }),
+      this.def("VAL-021", "Validation", "API Auth Guard", "Protected GET Endpoints", "Verify Unauthenticated Requests Blocked (401) Across Clinical, Biomarker, CBCT, Prediction & Report Routes", "Critical", "FastAPI running", "GET all 5 patient-scoped routes without Bearer token", "All return HTTP 401", async () => {
+        for (const ep of ["/api/clinical-data/1", "/api/biomarkers/1", "/api/cbct/1", "/api/predictions/1", "/api/reports/patient/1"]) {
+          const r = await this.apiFetch(ep);
+          assert.equal(r.status, 401, `Expected 401 on ${ep}, got ${r.status}`);
+        }
+        return "All 5 clinical/prediction/report GET routes return 401 unauthenticated";
+      }),
+      this.def("VAL-022", "Validation", "API Auth Guard", "PUT /api/settings/", "Verify Unauthenticated Settings Mutation Blocked with HTTP 401", "Critical", "FastAPI running", "PUT /api/settings/ without Authorization header", "HTTP 401", async () => {
+        const r = await this.apiFetch("/api/settings/", { method: "PUT", body: { hospital_name: "Hack" } });
+        assert.equal(r.status, 401);
+        return "HTTP 401 returned for unauthenticated settings write";
+      }),
+      this.def("VAL-023", "Validation", "API Auth Guard", "Analytics Routes", "Verify Analytics Summary, CSV & Excel Export Require Auth (401)", "Critical", "FastAPI running", "GET /api/analytics/summary, /export/csv, /export/excel without token", "All return HTTP 401", async () => {
+        for (const ep of ["/api/analytics/summary", "/api/analytics/export/csv", "/api/analytics/export/excel"]) {
+          const r = await this.apiFetch(ep);
+          assert.equal(r.status, 401, `Expected 401 on ${ep}, got ${r.status}`);
+        }
+        return "All 3 analytics endpoints return HTTP 401 without JWT";
+      }),
+      this.def("VAL-024", "Validation", "Auth Scheme", "GET /api/auth/me", "Reject Non-Bearer Authorization Header Scheme with HTTP 401", "High", "FastAPI running", "Send Authorization: Token fake.jwt", "HTTP 401", async () => {
+        const r = await this.apiFetch("/api/auth/me", { headers: { Authorization: "Token fake.jwt" } });
+        assert.equal(r.status, 401);
+        return "Non-Bearer auth scheme rejected (401)";
+      }),
+      this.def("VAL-025", "Validation", "CBCT Upload API", "POST /api/cbct/upload", "Reject Spoofed .png File Containing Executable MZ Header (400)", "Critical", "Valid JWT & Patient", "Upload fake.png containing MZ binary header", "HTTP 400 Invalid magic bytes", async () => {
+        const form = new FormData();
+        form.append("patient_id", String(this.apiPatientId));
+        form.append("file", new Blob([Buffer.from("MZ\x90\x00spoofed")], { type: "image/png" }), "fake.png");
+        const res = await this.apiFetch("/api/cbct/upload", { method: "POST", auth: true, rawBody: form, isFormData: true });
+        assert.equal(res.status, 400);
+        return "Spoofed .png with MZ header rejected (400)";
+      }),
+      this.def("VAL-026", "Validation", "CBCT Upload API", "POST /api/cbct/upload", "Reject Unsupported .svg File Upload (XSS Vector) with HTTP 400", "High", "Valid JWT & Patient", "Upload payload.svg to /api/cbct/upload", "HTTP 400", async () => {
+        const form = new FormData();
+        form.append("patient_id", String(this.apiPatientId));
+        form.append("file", new Blob(["<svg onload=alert(1)/>"], { type: "image/svg+xml" }), "payload.svg");
+        const res = await this.apiFetch("/api/cbct/upload", { method: "POST", auth: true, rawBody: form, isFormData: true });
+        assert.equal(res.status, 400);
+        return ".svg upload blocked (400)";
+      }),
+      this.def("VAL-027", "Validation", "Path Traversal", "GET /uploads/...", "Block Directory Traversal Probe on /uploads Route", "Critical", "Valid JWT", "Request /uploads/..%2F..%2Fmain.py with JWT", "HTTP 404 (never 200)", async () => {
+        const r = await this.apiFetch("/uploads/..%2F..%2Fmain.py", { auth: true });
+        assert.ok(r.status === 404 || r.status === 400, `Unexpected status ${r.status}`);
+        return `Path traversal blocked with HTTP ${r.status}`;
+      }),
+      this.def("VAL-028", "Validation", "Clinical Schema", "POST /api/clinical-data/", "Reject Out-of-Range Furcation Involvement (>3) with HTTP 422", "Medium", "Valid JWT", "POST clinical data with furcation_involvement=5", "HTTP 422 le=3 validation", async () => {
+        const res = await this.apiFetch("/api/clinical-data/", {
+          method: "POST",
+          auth: true,
+          body: { patient_id: this.apiPatientId, pocket_depth: 5.0, furcation_involvement: 5 },
+        });
+        assert.equal(res.status, 422);
+        return "HTTP 422 returned for furcation_involvement=5";
+      }),
+      this.def("VAL-029", "Validation", "Clinical Schema", "POST /api/clinical-data/", "Reject Negative Furcation Involvement (<0) with HTTP 422", "Medium", "Valid JWT", "POST clinical data with furcation_involvement=-1", "HTTP 422 ge=0 validation", async () => {
+        const res = await this.apiFetch("/api/clinical-data/", {
+          method: "POST",
+          auth: true,
+          body: { patient_id: this.apiPatientId, pocket_depth: 5.0, furcation_involvement: -1 },
+        });
+        assert.equal(res.status, 422);
+        return "HTTP 422 returned for furcation_involvement=-1";
+      }),
+      this.def("VAL-030", "Validation", "Patient Schema", "POST /api/patients/", "Reject Missing Required Gender Field with HTTP 422", "Medium", "Valid JWT", "POST patient omitting gender", "HTTP 422", async () => {
+        const res = await this.apiFetch("/api/patients/", {
+          method: "POST",
+          auth: true,
+          body: { full_name: "Missing Gender", age: 30, date_of_birth: "1996-01-01" },
+        });
+        assert.equal(res.status, 422);
+        return "HTTP 422 returned when gender omitted";
+      }),
+      this.def("VAL-031", "Validation", "HTTP Method Guard", "POST /api/health", "Reject Unsupported POST Method on /api/health with HTTP 405", "Low", "FastAPI running", "Send POST /api/health", "HTTP 405 Method Not Allowed", async () => {
+        const res = await this.apiFetch("/api/health", { method: "POST" });
+        assert.equal(res.status, 405);
+        return "HTTP 405 returned on POST /api/health";
+      }),
+      this.def("VAL-032", "Validation", "JSON Parser", "POST /api/patients/", "Reject Malformed JSON Request Body with HTTP 422", "Medium", "Valid JWT", "Send invalid JSON string '{bad'", "HTTP 422", async () => {
+        const res = await this.apiFetch("/api/patients/", {
+          method: "POST",
+          auth: true,
+          headers: { "Content-Type": "application/json" },
+          rawBody: "{bad json",
+        });
+        assert.equal(res.status, 422);
+        return "HTTP 422 returned for malformed JSON body";
+      }),
+      this.def("VAL-033", "Validation", "SQL Injection Probe", "GET /api/patients/?search=", "Verify SQL Injection Probe in Search Does Not Leak Records or 500", "Critical", "Valid JWT", "Send ?search=' OR '1'='1' --", "HTTP 200 empty parameterized result", async () => {
+        const res = await this.apiFetch("/api/patients/?search=%27%20OR%20%271%27=%271%27%20--", { auth: true });
+        assert.equal(res.status, 200);
+        assert.deepEqual(res.json, []);
+        return "Parameterized search safely returned [] for SQLi payload";
       }),
     ];
   }

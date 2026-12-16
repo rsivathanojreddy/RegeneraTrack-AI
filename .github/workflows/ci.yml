@@ -151,7 +151,7 @@ jobs:
           echo "::error::Server startup timeout (backend=$B_OK frontend=$F_OK): $ERR_MSG"
           exit 1
 
-      - name: Run Web Selenium QA Suite (115 Test Cases)
+      - name: Run Web Selenium QA Suite (159 Test Cases)
         working-directory: selenium-tests
         env:
           SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL || 'postgresql://postgres:postgres_ci_password@127.0.0.1:5432/regeneratrack' }}

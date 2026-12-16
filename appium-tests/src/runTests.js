@@ -96,10 +96,20 @@ async function main() {
   console.log(`  HTML Execution Report: ${published.htmlPath}`);
   console.log(`  Markdown Summary: ${published.summaryPath}`);
 
+  const failedCases = results.filter((r) => r.status === "FAIL");
+  if (failedCases.length > 0) {
+    console.error("\n=== Failed Mobile Test Cases ===");
+    for (const f of failedCases) {
+      console.error(`  - ${f.testId} (${f.testName}): ${f.actualResult}`);
+      console.error(`::error::${f.testId} (${f.testName}): ${String(f.actualResult || "").replace(/[\r\n]+/g, " ").slice(0, 220)}`);
+    }
+  }
+
   process.exit(summary.failed > 0 ? 1 : 0);
 }
 
 main().catch((err) => {
   console.error("Appium E2E runner failed:", err);
+  console.error(`::error::Appium runner crash: ${String(err?.message || err).replace(/[\r\n]+/g, " ").slice(0, 220)}`);
   process.exit(1);
 });

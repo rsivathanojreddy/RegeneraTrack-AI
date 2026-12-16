@@ -531,6 +531,7 @@ export class RegeneraTrackAndroidE2ESuite {
     const mobileOnly = [
       ["MOB-VAL-001", "Login Form", "/login", "Verify Empty Mobile Login Blocked by HTML5 Required", async () => {
         await this.mgr.navigateSpa("/login");
+        await this.mgr.waitVisible("//form");
         const ok = await this.mgr.driver.execute(() => document.querySelector("form").checkValidity());
         assert.equal(ok, false);
         return "Empty mobile login blocked";
@@ -551,7 +552,7 @@ export class RegeneraTrackAndroidE2ESuite {
       }],
       ["MOB-VAL-004", "Register Form", "/login (Register)", "Verify Mobile Register Requires Full Name", async () => {
         await this.mgr.click("//button[contains(., 'Register')]");
-        const req = await (await this.mgr.waitVisible("//input[@placeholder='Dr. Jane Smith']")).getAttribute("required");
+        const req = await (await this.mgr.waitVisible("//input[@placeholder='Dr. Arjun Menon']")).getAttribute("required");
         assert.notEqual(req, null);
         await this.mgr.click("//button[contains(., 'Sign In')]");
         return "Full Name required verified";
@@ -646,6 +647,47 @@ export class RegeneraTrackAndroidE2ESuite {
         const resp = await fetch(`${this.apiUrl}/api/health`, { method: "OPTIONS", headers: { Origin: "http://localhost", "Access-Control-Request-Method": "GET" } });
         assert.ok(resp.ok);
         return `CORS allow-origin=${resp.headers.get("access-control-allow-origin")}`;
+      }],
+      ["MOB-VAL-019", "API Auth Guard", "GET /api/clinical-data/1", "Verify Clinical Data Route Protects Unauthenticated Mobile Access (401)", async () => {
+        const r = await this.apiFetch("/api/clinical-data/1");
+        assert.equal(r.status, 401);
+        return "HTTP 401";
+      }],
+      ["MOB-VAL-020", "API Auth Guard", "GET /api/biomarkers/1", "Verify Biomarkers Route Protects Unauthenticated Mobile Access (401)", async () => {
+        const r = await this.apiFetch("/api/biomarkers/1");
+        assert.equal(r.status, 401);
+        return "HTTP 401";
+      }],
+      ["MOB-VAL-021", "API Auth Guard", "GET /api/cbct/1", "Verify CBCT Route Protects Unauthenticated Mobile Access (401)", async () => {
+        const r = await this.apiFetch("/api/cbct/1");
+        assert.equal(r.status, 401);
+        return "HTTP 401";
+      }],
+      ["MOB-VAL-022", "API Auth Guard", "GET /api/predictions/1", "Verify Predictions Route Protects Unauthenticated Mobile Access (401)", async () => {
+        const r = await this.apiFetch("/api/predictions/1");
+        assert.equal(r.status, 401);
+        return "HTTP 401";
+      }],
+      ["MOB-VAL-023", "API Auth Guard", "GET /api/analytics/summary", "Verify Analytics Summary Route Protects Unauthenticated Access (401)", async () => {
+        const r = await this.apiFetch("/api/analytics/summary");
+        assert.equal(r.status, 401);
+        return "HTTP 401";
+      }],
+      ["MOB-VAL-024", "API Auth Guard", "POST /api/auth/forgot-password", "Verify Mobile Forgot Password Rejects Malformed Email (422)", async () => {
+        const r = await this.apiFetch("/api/auth/forgot-password", { method: "POST", body: { email: "not-valid-email" } });
+        assert.equal(r.status, 422);
+        return "HTTP 422";
+      }],
+      ["MOB-VAL-025", "HTTP Method Guard", "POST /api/health", "Verify Unsupported POST on Mobile Health Check Returns 405", async () => {
+        const r = await this.apiFetch("/api/health", { method: "POST" });
+        assert.equal(r.status, 405);
+        return "HTTP 405";
+      }],
+      ["MOB-VAL-026", "Security Headers", "GET /api/health", "Verify Backend Security Headers Present for Mobile Clients", async () => {
+        const resp = await fetch(`${this.apiUrl}/api/health`);
+        assert.equal(resp.headers.get("x-content-type-options"), "nosniff");
+        assert.equal(resp.headers.get("x-frame-options"), "DENY");
+        return "nosniff & DENY verified";
       }],
     ];
 
@@ -750,6 +792,20 @@ export class RegeneraTrackAndroidE2ESuite {
         const ci = fs.readFileSync(path.join(PROJECT_ROOT, ".github/workflows/ci.yml"), "utf-8");
         assert.ok(ci.includes("test-backend") && ci.includes("build-frontend"));
         return "CI/CD pipeline verified";
+      }),
+      this.def("MOB-DEP-015", "Deployable Status", "Cleartext & WebView", "AndroidManifest.xml", "Verify AndroidManifest Declares INTERNET Permission & MainActivity Launcher", "High", "LOCAL", "Android manifest", "Read AndroidManifest.xml", "Contains android.permission.INTERNET and LAUNCHER", async () => {
+        const mf = fs.readFileSync(path.join(PROJECT_ROOT, "frontend/android/app/src/main/AndroidManifest.xml"), "utf-8");
+        assert.ok(mf.includes("android.permission.INTERNET") && mf.includes("android.intent.category.LAUNCHER"));
+        return "AndroidManifest permissions & launcher verified";
+      }),
+      this.def("MOB-DEP-016", "Deployable Status", "Mobile Theme", "ThemeContext.jsx", "Verify Mobile WebView Light/Dark Theme Switcher Present", "Medium", "LOCAL", "Source files", "Check ThemeContext.jsx", "Contains localStorage theme sync", async () => {
+        const src = fs.readFileSync(path.join(PROJECT_ROOT, "frontend/src/context/ThemeContext.jsx"), "utf-8");
+        assert.ok(src.includes("localStorage") && src.includes("dark"));
+        return "Mobile WebView ThemeContext verified";
+      }),
+      this.def("MOB-DEP-017", "Deployable Status", "Report Archive", "publishReport.js", "Verify Appium HTML, Excel & Markdown Report Publisher Ready", "Medium", "LOCAL", "appium-tests", "Check publishReport.js exists", "Report publisher module present", async () => {
+        assert.equal(fs.existsSync(path.join(PROJECT_ROOT, "appium-tests/src/publishReport.js")), true);
+        return "Appium HTML/Excel report publisher verified";
       }),
     ];
   }
