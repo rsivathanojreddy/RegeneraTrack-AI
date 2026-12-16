@@ -103,7 +103,7 @@ jobs:
           mkdir -p ../frontend/dist/reports
           cp -r reports/* ../frontend/dist/reports/
 
-      - name: 🚀 Stage 6: Deploy Combined Site & Reports to gh-pages Branch
+      - name: "🚀 Stage 6: Deploy Combined Site & Reports to gh-pages Branch"
         uses: JamesIves/github-pages-deploy-action@v4
         with:
           folder: frontend/dist

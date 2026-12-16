@@ -23,23 +23,23 @@ concurrency:
 
 jobs:
   deploy:
-    name: 🔨 Stage 1-4: Build Frontend & Deploy to gh-pages
+    name: "🔨 Stage 1-4: Build Frontend & Deploy to gh-pages"
     if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     outputs:
       page_url: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/
     steps:
-      - name: 📥 Stage 1: Checkout Repository
+      - name: "📥 Stage 1: Checkout Repository"
         uses: actions/checkout@v4
 
-      - name: 🟢 Stage 2: Setup Node.js 20
+      - name: "🟢 Stage 2: Setup Node.js 20"
         uses: actions/setup-node@v4
         with:
           node-version: "20"
           cache: "npm"
           cache-dependency-path: frontend/package-lock.json
 
-      - name: 📦 Stage 3: Install & Build Frontend for GitHub Pages
+      - name: "📦 Stage 3: Install & Build Frontend for GitHub Pages"
         working-directory: frontend
         env:
           VITE_BASE_PATH: /${{ github.event.repository.name }}/
@@ -50,7 +50,7 @@ jobs:
           npm run build
           cp dist/index.html dist/404.html
 
-      - name: 📁 Stage 3b: Preserve Hosted Appium Reports Archive
+      - name: "📁 Stage 3b: Preserve Hosted Appium Reports Archive"
         run: |
           if git ls-remote --exit-code --heads origin reports-archive >/dev/null 2>&1; then
             git fetch --depth=1 origin reports-archive
@@ -58,7 +58,7 @@ jobs:
             git archive origin/reports-archive reports | tar -x -C frontend/dist || true
           fi
 
-      - name: 🚀 Stage 4: Deploy to GitHub Pages (gh-pages branch)
+      - name: "🚀 Stage 4: Deploy to GitHub Pages (gh-pages branch)"
         uses: JamesIves/github-pages-deploy-action@v4
         with:
           folder: frontend/dist
@@ -66,15 +66,15 @@ jobs:
           clean: true
 
   e2e-live-test:
-    name: 🧪 Stage 5-12: Verify Live URL & Run Selenium E2E Suite
+    name: "🧪 Stage 5-12: Verify Live URL & Run Selenium E2E Suite"
     needs: [ deploy ]
     if: always() && (github.event_name == 'pull_request' || needs.deploy.result == 'success')
     runs-on: ubuntu-latest
     steps:
-      - name: 📥 Stage 5: Checkout Repository
+      - name: "📥 Stage 5: Checkout Repository"
         uses: actions/checkout@v4
 
-      - name: 🔗 Stage 6: Resolve Live Deployment URL
+      - name: "🔗 Stage 6: Resolve Live Deployment URL"
         id: target
         run: |
           DEFAULT_URL="https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/"
@@ -85,7 +85,7 @@ jobs:
           echo "base_url=$BASE_URL" >> "$GITHUB_OUTPUT"
           echo "Resolved BASE_URL=$BASE_URL"
 
-      - name: 🩺 Stage 7: Wait for Deployment & Verify HTTP 200
+      - name: "🩺 Stage 7: Wait for Deployment & Verify HTTP 200"
         id: check_live
         run: |
           URL="${{ steps.target.outputs.base_url }}"

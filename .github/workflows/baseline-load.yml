@@ -42,10 +42,10 @@ jobs:
           --health-timeout 5s
           --health-retries 5
     steps:
-      - name: 📥 Stage 1: Checkout Repository
+      - name: "📥 Stage 1: Checkout Repository"
         uses: actions/checkout@v4
 
-      - name: 🟢 Stage 2: Setup Node.js 20 & Python 3.11
+      - name: "🟢 Stage 2: Setup Node.js 20 & Python 3.11"
         uses: actions/setup-node@v4
         with:
           node-version: "20"
@@ -56,7 +56,7 @@ jobs:
           cache: "pip"
           cache-dependency-path: backend/requirements.txt
 
-      - name: 🚀 Stage 3: Launch FastAPI Server (PostgreSQL / Supabase)
+      - name: "🚀 Stage 3: Launch FastAPI Server (PostgreSQL / Supabase)"
         env:
           SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL || 'postgresql://postgres:postgres_ci_password@127.0.0.1:5432/regeneratrack' }}
           DEBUG: "False"
@@ -73,7 +73,7 @@ jobs:
           cat backend.log || true
           exit 1
 
-      - name: ⚡ Stage 4: Run Load Benchmark (100 Virtual Users / 60s)
+      - name: "⚡ Stage 4: Run Load Benchmark (100 Virtual Users / 60s)"
         working-directory: load-tests
         env:
           LOAD_BASE_URL: http://127.0.0.1:8000
@@ -83,7 +83,7 @@ jobs:
           npm ci
           npm test
 
-      - name: 📦 Stage 5: Upload Load Benchmark Excel & JSON Reports
+      - name: "📦 Stage 5: Upload Load Benchmark Excel & JSON Reports"
         if: always()
         uses: actions/upload-artifact@v4
         with:
@@ -91,7 +91,7 @@ jobs:
           path: load-tests/reports/
           retention-days: 30
 
-      - name: 📢 Stage 6: Publish Baseline Load Test Summary
+      - name: "📢 Stage 6: Publish Baseline Load Test Summary"
         if: always()
         working-directory: load-tests
         run: |
