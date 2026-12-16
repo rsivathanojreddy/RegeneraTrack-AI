@@ -491,17 +491,17 @@ export class RegeneraTrackWebE2ESuite {
         this.authenticated = true;
         return `Signed in as ${this.cfg.testEmail}`;
       }, true),
-      this.def("FNC-028", "Functional", "Web Dashboard", "/", "Verify Dashboard KPIs & Prediction Launch CTA", "High", "Authenticated browser", "Open / and click Launch Prediction Pipeline", "Navigates to /prediction", async () => {
+      this.def("FNC-028", "Functional", "Web Dashboard", "/", "Verify Dashboard KPIs & New Case Launch CTA", "High", "Authenticated browser", "Open / and click New case", "Navigates to /patients/register", async () => {
         this.requireAuth();
         await this.mgr.navigateSpa("/");
-        await this.mgr.click(By.xpath("//button[contains(., 'Launch Prediction Pipeline')]"));
-        await this.mgr.waitUrlContains("/prediction");
-        return "Dashboard CTA navigated to /prediction";
+        await this.mgr.click(By.xpath("//button[contains(., 'New case')]"));
+        await this.mgr.waitUrlContains("/patients/register");
+        return "Dashboard CTA navigated to /patients/register";
       }),
       this.def("FNC-029", "Functional", "Web Patients", "/patients", "Search & Filter Patient Directory", "High", "Authenticated browser", "Open /patients and filter by name", "Directory filters cleanly", async () => {
         this.requireAuth();
         await this.mgr.navigateSpa("/patients");
-        const input = await this.mgr.waitVisible(By.xpath("//input[@placeholder='Search by name, email, or Patient ID...']"));
+        const input = await this.mgr.waitVisible(By.xpath("//input[@placeholder='Search by name, ID or tooth']"));
         await input.sendKeys("Thanoj");
         await input.clear();
         return "Patient search verified";
@@ -510,17 +510,17 @@ export class RegeneraTrackWebE2ESuite {
         this.requireAuth();
         await this.mgr.navigateSpa("/patients/register");
         await this.mgr.fill(By.name("full_name"), `${this.cfg.samplePatientName} ${this.uniqueSuffix}`);
-        await this.mgr.fill(By.name("age"), "43");
-        await this.mgr.click(By.xpath("//button[@type='submit']"));
+        await this.mgr.fill(By.name("age"), "43 · Female");
+        await this.mgr.click(By.xpath("//button[contains(., 'Generate prediction')]"));
         await this.mgr.waitUrlContains("/upload-cbct", 20000);
         return `Navigated to ${await this.mgr.currentRoute()}`;
       }, true),
-      this.def("FNC-031", "Functional", "Web CBCT", "/upload-cbct", "Upload CBCT Scan in Browser & Proceed to Clinical", "Critical", "On /upload-cbct", "Attach PNG scan and click Save CBCT & Proceed", "Navigates to /clinical-data", async () => {
+      this.def("FNC-031", "Functional", "Web CBCT", "/upload-cbct", "Upload CBCT Scan in Browser & Proceed to Prediction", "Critical", "On /upload-cbct", "Attach PNG scan and click Accept and predict", "Navigates to /prediction", async () => {
         this.requireAuth();
         const fileInput = await this.mgr.waitPresent(By.xpath("//input[@type='file']"));
         await fileInput.sendKeys(ensureSampleCbctPng());
-        await this.mgr.click(By.xpath("//button[contains(., 'Save CBCT & Proceed to Clinical Data')]"));
-        await this.mgr.waitUrlContains("/clinical-data", 25000);
+        await this.mgr.click(By.xpath("//button[contains(., 'Accept and predict')]"));
+        await this.mgr.waitUrlContains("/prediction", 25000);
         return `Navigated to ${await this.mgr.currentRoute()}`;
       }),
       this.def("FNC-032", "Functional", "Web Clinical", "/clinical-data", "Submit Clinical Data in Browser & Proceed to Biomarkers", "Critical", "On /clinical-data", "Fill probing depth/CAL and submit", "Navigates to /biomarkers", async () => {
@@ -568,7 +568,7 @@ export class RegeneraTrackWebE2ESuite {
       }),
       this.def("FNC-038", "Functional", "Web Auth", "Logout", "Logout Session & Confirm Protected Route Blocked", "Critical", "Authenticated browser", "Click Logout Session and test /patients", "Redirects to /login", async () => {
         this.requireAuth();
-        await this.mgr.click(By.xpath("//button[contains(., 'Logout Session')]"));
+        await this.mgr.click(By.xpath("//button[@title='Logout Session']"));
         await this.mgr.waitUrlContains("/login");
         this.authenticated = false;
         return "Logged out and returned to /login";

@@ -72,7 +72,7 @@ export class WebSeleniumManager {
     } else {
       const options = new chrome.Options();
       if (this.config.headless) options.addArguments("--headless=new");
-      options.addArguments("--window-size=1440,900", "--disable-gpu", "--no-sandbox");
+      options.addArguments("--window-size=1440,900", "--disable-gpu", "--no-sandbox", "--disable-dev-shm-usage");
       this.driver = await new Builder().forBrowser("chrome").setChromeOptions(options).build();
     }
     await this.driver.manage().setTimeouts({ implicit: 3000, pageLoad: 30000 });

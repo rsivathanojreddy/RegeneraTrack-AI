@@ -152,6 +152,25 @@ jobs:
           npm ci
           npm test
 
+      - name: Publish Web Selenium QA Summary
+        if: always()
+        working-directory: selenium-tests
+        run: |
+          node -e '
+            const fs = require("fs");
+            const files = fs.readdirSync("reports").filter(f => f.endsWith(".json")).sort();
+            if (!files.length) process.exit(0);
+            const data = JSON.parse(fs.readFileSync("reports/" + files[files.length - 1], "utf8"));
+            const fails = (data.results || []).filter(r => r.status === "FAIL");
+            const s = data.summary || {};
+            console.log(`Selenium Summary: Total=${s.total} Pass=${s.passed} Fail=${s.failed} Skip=${s.skipped}`);
+            for (const f of fails) console.log(`FAIL ${f.testId} [${f.testName}]: ${f.actualResult}`);
+            const out = process.env.GITHUB_STEP_SUMMARY;
+            if (out) {
+              fs.appendFileSync(out, `## Web Selenium QA (${s.total} Cases)\n- Passed: ${s.passed} | Failed: ${s.failed} | Skipped: ${s.skipped}\n` + fails.map(f => `- **${f.testId}** (${f.testName}): ${f.actualResult}`).join("\n") + "\n");
+            }
+          '
+
       - name: Upload Web Selenium Test Reports
         if: always()
         uses: actions/upload-artifact@v4
@@ -201,15 +220,18 @@ jobs:
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
 
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
-
       - name: Install Android SDK Platform 36 & Accept Licenses
         run: |
-          sudo chown -R "$USER":"$(id -gn)" "$ANDROID_HOME" || true
-          yes | sdkmanager --licenses >/dev/null 2>&1 || true
-          sdkmanager "platform-tools" "platforms;android-36" "build-tools;36.0.0"
-          echo "sdk.dir=$ANDROID_HOME" > frontend/android/local.properties
+          SDK_DIR="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          echo "ANDROID_HOME=$SDK_DIR" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK_DIR" >> "$GITHUB_ENV"
+          sudo chown -R "$USER":"$(id -gn)" "$SDK_DIR" || true
+          SDKMANAGER=$(command -v sdkmanager || find "$SDK_DIR/cmdline-tools" -name sdkmanager -type f 2>/dev/null | head -n 1 || true)
+          if [ -n "$SDKMANAGER" ]; then
+            yes | "$SDKMANAGER" --sdk_root="$SDK_DIR" --licenses >/dev/null 2>&1 || true
+            "$SDKMANAGER" --sdk_root="$SDK_DIR" "platform-tools" "platforms;android-36" "build-tools;36.0.0"
+          fi
+          echo "sdk.dir=$SDK_DIR" > frontend/android/local.properties
 
       - name: Start Backend (Supabase / PostgreSQL)
         env:

@@ -46,6 +46,14 @@ async function main() {
   console.log(`  Excel Analysis Report: ${xlsxPath}`);
   console.log(`  JSON Summary: ${jsonPath}`);
 
+  const failedCases = results.filter((r) => r.status === "FAIL");
+  if (failedCases.length > 0) {
+    console.error("\n=== Failed Test Cases ===");
+    for (const f of failedCases) {
+      console.error(`  - ${f.testId} (${f.testName}): ${f.actualResult}`);
+    }
+  }
+
   process.exit(summary.failed > 0 ? 1 : 0);
 }
 
