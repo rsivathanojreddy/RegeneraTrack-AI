@@ -1,4 +1,4 @@
-name: Deploy Appium Reports to GitHub Pages
+name: 📊 Deploy Appium Reports to GitHub Pages
 
 on:
   workflow_run:
@@ -19,15 +19,13 @@ permissions:
   actions: read
 
 concurrency:
-  group: "pages"
+  group: "pages-reports"
   cancel-in-progress: false
 
 jobs:
   publish-reports:
+    name: Archive & Deploy Appium HTML Reports to gh-pages
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v4
@@ -105,32 +103,12 @@ jobs:
           mkdir -p ../frontend/dist/reports
           cp -r reports/* ../frontend/dist/reports/
 
-      - name: Configure GitHub Pages
-        id: configure_pages
-        continue-on-error: true
-        uses: actions/configure-pages@v5
+      - name: 🚀 Stage 6: Deploy Combined Site & Reports to gh-pages Branch
+        uses: JamesIves/github-pages-deploy-action@v4
         with:
-          enablement: true
-
-      - name: Verify GitHub Pages Enabled
-        if: steps.configure_pages.outcome != 'success'
-        run: |
-          {
-            echo "### GitHub Pages Setup Required"
-            echo "GitHub Actions token cannot create a new Pages site until enabled once by a repository admin."
-            echo "Go to **Repository Settings -> Pages -> Build and deployment -> Source** and select **GitHub Actions**, then re-run this workflow."
-          } >> "$GITHUB_STEP_SUMMARY"
-          echo "::error::Enable GitHub Pages in Settings -> Pages -> Source: GitHub Actions, then re-run."
-          exit 1
-
-      - name: Upload GitHub Pages Artifact
-        uses: actions/upload-pages-artifact@v3
-        with:
-          path: frontend/dist
-
-      - name: Deploy Reports & Site to GitHub Pages
-        id: deployment
-        uses: actions/deploy-pages@v4
+          folder: frontend/dist
+          branch: gh-pages
+          clean: true
 
       - name: Publish Live Report URL Summary
         if: always()

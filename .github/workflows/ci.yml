@@ -111,32 +111,37 @@ jobs:
       - name: Configure Chrome Browser
         uses: browser-actions/setup-chrome@v1
 
-      - name: Start Backend (Supabase / PostgreSQL) & Frontend Servers
+      - name: 📦 Stage 4: Install Backend Deps, Build Frontend & Sync Capacitor
         env:
-          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL || 'postgresql://postgres:postgres_ci_password@127.0.0.1:5432/regeneratrack' }}
           VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
           VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
-          DEBUG: "False"
         run: |
           pip install -r backend/requirements.txt
           cd frontend
           npm ci
           npm run build
           npx cap sync android
-          cd ..
+
+      - name: 🚀 Stage 5: Start FastAPI (Supabase / PostgreSQL) & Vite Servers
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL || 'postgresql://postgres:postgres_ci_password@127.0.0.1:5432/regeneratrack' }}
+          DEBUG: "False"
+        run: |
           (cd backend && python -m uvicorn main:app --host 127.0.0.1 --port 8000 > ../backend.log 2>&1 &)
-          cd frontend
-          (npx vite --host 127.0.0.1 --port 5173 > ../frontend.log 2>&1 &)
-          cd ..
-          for i in $(seq 1 30); do
-            if curl -sf http://127.0.0.1:8000/api/health >/dev/null && curl -sf http://127.0.0.1:5173 >/dev/null; then
+          (cd frontend && npx vite --host 127.0.0.1 --port 5173 > ../frontend.log 2>&1 &)
+          B_OK=0; F_OK=0
+          for i in $(seq 1 45); do
+            if curl -sf http://127.0.0.1:8000/api/health >/dev/null; then B_OK=1; else B_OK=0; fi
+            if curl -sf http://127.0.0.1:5173 >/dev/null; then F_OK=1; else F_OK=0; fi
+            if [ "$B_OK" = "1" ] && [ "$F_OK" = "1" ]; then
               echo "Web frontend and backend servers ready"
               exit 0
             fi
             sleep 1
           done
           cat backend.log frontend.log || true
-          echo "::error::Servers failed healthcheck. Backend/Frontend logs: $(tail -n 20 backend.log frontend.log 2>/dev/null | tr '\n' ' ')"
+          ERR_MSG=$(tail -n 15 backend.log frontend.log 2>/dev/null | tr '\r\n' '  ' | tr -cd 'a-zA-Z0-9 .:_/-()[]=' | head -c 240)
+          echo "::error::Server startup timeout (backend=$B_OK frontend=$F_OK): $ERR_MSG"
           exit 1
 
       - name: Run Web Selenium QA Suite (115 Test Cases)
@@ -263,7 +268,11 @@ jobs:
           chmod +x gradlew
           if ! ./gradlew assembleDebug --no-daemon --console=plain > /tmp/gradle.log 2>&1; then
             cat /tmp/gradle.log
-            echo "::error::Gradle build failed: $(tail -n 25 /tmp/gradle.log | tr '\n' ' ')"
+            ERR_MSG=$(grep -E 'FAILURE:|What went wrong:|> |error:|Exception' /tmp/gradle.log | tr '\r\n' '  ' | tr -cd 'a-zA-Z0-9 .:_/-()[]=' | head -c 250)
+            if [ -z "$ERR_MSG" ]; then
+              ERR_MSG=$(tail -n 15 /tmp/gradle.log | tr '\r\n' '  ' | tr -cd 'a-zA-Z0-9 .:_/-()[]=' | head -c 250)
+            fi
+            echo "::error::Gradle build failed: $ERR_MSG"
             exit 1
           fi
           cp app/build/outputs/apk/debug/app-debug.apk ../../RegeneraTrack-AI.apk
