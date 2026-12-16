@@ -19,6 +19,8 @@ jobs:
         uses: actions/checkout@v4
 
       - name: "🐳 Stage 2: Validate docker-compose Configuration"
+        env:
+          SECRET_KEY: ci-validation-secret-key-minimum-32-characters-long
         run: docker compose config --quiet && echo "docker-compose.yml valid"
 
       - name: "🔨 Stage 3: Build RegeneraTrack AI Docker Image"

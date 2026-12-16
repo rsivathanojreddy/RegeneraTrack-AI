@@ -51,6 +51,7 @@ async function main() {
     console.error("\n=== Failed Test Cases ===");
     for (const f of failedCases) {
       console.error(`  - ${f.testId} (${f.testName}): ${f.actualResult}`);
+      console.error(`::error::${f.testId} (${f.testName}): ${String(f.actualResult || "").replace(/[\r\n]+/g, " ").slice(0, 220)}`);
     }
   }
 
@@ -59,5 +60,6 @@ async function main() {
 
 main().catch((err) => {
   console.error("Selenium Full QA runner failed:", err);
+  console.error(`::error::Selenium runner crash: ${String(err?.message || err).replace(/[\r\n]+/g, " ").slice(0, 220)}`);
   process.exit(1);
 });

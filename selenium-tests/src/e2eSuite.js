@@ -525,6 +525,7 @@ export class RegeneraTrackWebE2ESuite {
       }),
       this.def("FNC-032", "Functional", "Web Clinical", "/clinical-data", "Submit Clinical Data in Browser & Proceed to Biomarkers", "Critical", "On /clinical-data", "Fill probing depth/CAL and submit", "Navigates to /biomarkers", async () => {
         this.requireAuth();
+        await this.mgr.navigateSpa("/clinical-data");
         await this.mgr.fill(By.name("pocket_depth"), "6.2");
         await this.mgr.fill(By.name("clinical_attachment_loss"), "6.8");
         await this.mgr.click(By.xpath("//button[@type='submit']"));
@@ -533,6 +534,7 @@ export class RegeneraTrackWebE2ESuite {
       }),
       this.def("FNC-033", "Functional", "Web Biomarkers", "/biomarkers", "Submit Biomarkers in Browser & Proceed to Prediction", "Critical", "On /biomarkers", "Fill IL-6/MMP-8/Vit D and submit", "Navigates to /prediction", async () => {
         this.requireAuth();
+        await this.mgr.navigateSpa("/biomarkers");
         await this.mgr.fill(By.name("il_6"), "4.2");
         await this.mgr.fill(By.name("mmp_8"), "88.0");
         await this.mgr.click(By.xpath("//button[@type='submit']"));
@@ -541,6 +543,7 @@ export class RegeneraTrackWebE2ESuite {
       }),
       this.def("FNC-034", "Functional", "Web Prediction", "/prediction", "Run Multimodal AI Pipeline in Browser", "Critical", "On /prediction", "Click Execute Multimodal AI Inference Pipeline", "Navigates to /result?id=...", async () => {
         this.requireAuth();
+        await this.mgr.navigateSpa("/prediction");
         await this.mgr.click(By.xpath("//button[contains(., 'Execute Multimodal AI Inference Pipeline')]"));
         await this.mgr.waitUrlContains("/result", 25000);
         return `Navigated to ${await this.mgr.currentRoute()}`;
