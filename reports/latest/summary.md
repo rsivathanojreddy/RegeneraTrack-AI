@@ -1,13 +1,13 @@
 # Android Appium Test Summary
 
-Build Number: local
-Execution Date: 2026-12-15T17:45:25.219Z
+Build Number: 20
+Execution Date: 2026-12-18T11:47:34.281Z
 
-Total Tests: 105
-Passed: 40
-Failed: 0
-Skipped: 65
-Pass Rate: 100% (Overall: 38.1%)
+Total Tests: 116
+Passed: 73
+Failed: 2
+Skipped: 41
+Pass Rate: 97.33% (Overall: 62.93%)
 
 Report URL:
 https://rsivathanojreddy.github.io/RegeneraTrack-AI/reports/latest/execution-report.html
@@ -16,12 +16,13 @@ https://rsivathanojreddy.github.io/RegeneraTrack-AI/reports/latest/execution-rep
 
 | Category | Total | Passed | Failed | Skipped | Status |
 |---|---:|---:|---:|---:|---|
-| UI/UX | 22 | 0 | 0 | 22 | SKIP |
-| Functional | 33 | 1 | 0 | 32 | PARTIAL |
+| UI/UX | 22 | 9 | 1 | 12 | FAIL |
+| Functional | 33 | 7 | 1 | 25 | FAIL |
 | Unit | 18 | 18 | 0 | 0 | PASS |
-| Validation | 18 | 9 | 0 | 9 | PARTIAL |
-| Deployable Status | 14 | 12 | 0 | 2 | PARTIAL |
+| Validation | 26 | 22 | 0 | 4 | PARTIAL |
+| Deployable Status | 17 | 17 | 0 | 0 | PASS |
 
 ## Failed Tests
 
-- None
+- **MOB-UIX-008** — Verify Mobile Role Dropdown (Periodontist / Researcher) Selection: Failed: element ("//select/option[@value='researcher']") still not displayed after 20000ms
+- **MOB-FNC-001** — Launch APK & Verify Active Activity Name: Failed: this.mgr.driver.currentActivity is not a function
