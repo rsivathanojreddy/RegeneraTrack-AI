@@ -145,15 +145,22 @@ jobs:
             adb devices
             adb install -r RegeneraTrack-AI.apk
 
-            appium --address 127.0.0.1 --port 4723 --relaxed-security --allow-insecure chromedriver_autodownload > "Test Results/Logs/appium-server.log" 2>&1 &
+            appium --address 127.0.0.1 --port 4723 --relaxed-security --allow-insecure=uiautomator2:chromedriver_autodownload > "Test Results/Logs/appium-server.log" 2>&1 &
             APPIUM_PID=$!
+            APPIUM_UP=0
             for i in $(seq 1 30); do
               if curl -s -f http://127.0.0.1:4723/status > /dev/null; then
                 echo "Appium server ready on port 4723"
+                APPIUM_UP=1
                 break
               fi
               sleep 1
             done
+            if [ "$APPIUM_UP" -ne 1 ]; then
+              echo "::error::Appium server failed to start on port 4723"
+              cat "Test Results/Logs/appium-server.log" || true
+              exit 1
+            fi
 
             cd appium-tests
             BUILD_NUMBER="${{ github.run_number }}" \
@@ -169,6 +176,9 @@ jobs:
             kill "$APPIUM_PID" || true
             cp "Test Results/Logs/appium-server.log" "Test Results/HTML/logs/appium-server.log" 2>/dev/null || true
             cp "Test Results/Logs/backend-api.log" "Test Results/HTML/logs/backend-api.log" 2>/dev/null || true
+            if [ "$TEST_EXIT" -ne 0 ]; then
+              tail -n 60 "Test Results/Logs/appium-server.log" || true
+            fi
             exit "$TEST_EXIT"
 
       - name: Upload Test Results Artifacts
