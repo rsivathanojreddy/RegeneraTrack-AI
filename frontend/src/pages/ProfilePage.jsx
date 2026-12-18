@@ -3,6 +3,7 @@ import { useSearchParams } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { useTheme } from "../context/ThemeContext";
 import { useToast } from "../context/ToastContext";
+import { saveAndShareFile } from "../utils/mobileBridge";
 import {
   User,
   KeyRound,
@@ -182,7 +183,7 @@ export default function ProfilePage() {
     setVerifBusy(false);
   };
 
-  const handleExportProfileJson = () => {
+  const handleExportProfileJson = async () => {
     const payload = {
       uid: user?.uid,
       email: user?.email,
@@ -200,13 +201,12 @@ export default function ProfilePage() {
       lastLoginAt: user?.lastLoginAt,
       exportedAt: new Date().toISOString(),
     };
-    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = "regeneratrack_profile.json";
-    a.click();
-    URL.revokeObjectURL(url);
+    await saveAndShareFile({
+      filename: "regeneratrack_profile.json",
+      content: JSON.stringify(payload, null, 2),
+      mimeType: "application/json",
+      dialogTitle: "Export Clinician Profile JSON",
+    });
     addToast("Profile data exported as JSON.", "success");
   };
 

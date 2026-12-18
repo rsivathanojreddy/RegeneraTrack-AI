@@ -1,4 +1,5 @@
 import { createContext, useContext, useEffect, useState } from "react";
+import { syncAndroidStatusBar } from "../utils/mobileBridge";
 
 const ThemeContext = createContext(null);
 
@@ -24,6 +25,7 @@ export function ThemeProvider({ children }) {
       root.style.colorScheme = "light";
     }
     localStorage.setItem("theme", theme);
+    syncAndroidStatusBar(theme === "dark");
   }, [theme]);
 
   const toggleTheme = () => setTheme((prev) => (prev === "dark" ? "light" : "dark"));

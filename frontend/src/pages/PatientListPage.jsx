@@ -2,6 +2,7 @@ import { useState, useEffect, useMemo } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { getPatients } from "../services/firestore";
 import { CLINICAL_DEMO_CASES, statusPillClasses } from "../data/demoCases";
+import { saveAndShareFile } from "../utils/mobileBridge";
 import { useToast } from "../context/ToastContext";
 import { Search, Plus } from "lucide-react";
 
@@ -84,7 +85,7 @@ export default function PatientListPage() {
   const totalPages = 3;
   const displayed = filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
 
-  const exportCsv = () => {
+  const exportCsv = async () => {
     const header = ["Patient", "ID", "Site", "Defect", "Data completeness", "Prediction", "Stage", "Updated"];
     const csvRows = [header.join(",")];
     filtered.forEach((r) => {
@@ -95,13 +96,12 @@ export default function PatientListPage() {
           .join(",")
       );
     });
-    const blob = new Blob([csvRows.join("\n")], { type: "text/csv;charset=utf-8;" });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = "regeneratrack_patient_registry.csv";
-    link.click();
-    URL.revokeObjectURL(url);
+    await saveAndShareFile({
+      filename: "regeneratrack_patient_registry.csv",
+      content: csvRows.join("\n"),
+      mimeType: "text/csv;charset=utf-8;",
+      dialogTitle: "Export Patient Registry (CSV)",
+    });
     addToast("Patient registry exported to CSV", "success");
   };
 

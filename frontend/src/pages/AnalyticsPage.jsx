@@ -1,5 +1,7 @@
 import { useState, useEffect } from "react";
 import { getDashboardStats } from "../services/firestore";
+import { fetchAnalyticsExcelBlob } from "../services/api";
+import { saveAndShareFile } from "../utils/mobileBridge";
 import { useToast } from "../context/ToastContext";
 import {
   BarChart3,
@@ -67,14 +69,12 @@ export default function AnalyticsPage() {
       ]);
       
       const csvContent = [headers.join(","), ...rows.map(e => e.join(","))].join("\n");
-      const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement("a");
-      link.setAttribute("href", url);
-      link.setAttribute("download", `RegeneraTrack_Patients_Export_${new Date().toISOString().slice(0, 10)}.csv`);
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
+      await saveAndShareFile({
+        filename: `RegeneraTrack_Patients_Export_${new Date().toISOString().slice(0, 10)}.csv`,
+        content: csvContent,
+        mimeType: "text/csv;charset=utf-8;",
+        dialogTitle: "Export Patient Dataset (CSV)",
+      });
       addToast("CSV Dataset exported successfully!", "success");
     } catch (err) {
       addToast("CSV Export failed: " + err.message, "error");
@@ -83,11 +83,19 @@ export default function AnalyticsPage() {
 
   const handleExportExcel = async () => {
     try {
-      addToast("Exporting Excel file...", "info");
-      window.location.href = "http://localhost:8000/api/analytics/export/excel";
-      addToast("Excel download triggered from backend API", "success");
+      addToast("Fetching Excel workbook from backend API...", "info");
+      const blob = await fetchAnalyticsExcelBlob();
+      await saveAndShareFile({
+        filename: `regeneratrack_analytics_${new Date().toISOString().slice(0, 10)}.xlsx`,
+        content: blob,
+        mimeType: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        dialogTitle: "Export Analytics Workbook (.xlsx)",
+      });
+      addToast("Excel workbook exported successfully!", "success");
     } catch (err) {
-      addToast("Excel export failed", "error");
+      console.warn("Backend Excel export unavailable, falling back to CSV:", err);
+      addToast("Backend Excel endpoint requires server auth; exporting CSV dataset instead.", "info");
+      await handleExportCSV();
     }
   };
 

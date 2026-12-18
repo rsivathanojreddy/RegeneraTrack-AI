@@ -476,8 +476,10 @@ export class RegeneraTrackAndroidE2ESuite {
       this.def("MOB-UNT-011", "Unit", "Android Gradle", "build.gradle", "Verify Android ApplicationId, VersionCode & VersionName", "High", "LOCAL", "Parse app/build.gradle", "Verify applicationId & versionCode", "applicationId matches com.example.regeneratrackai", async () => {
         const gradle = fs.readFileSync(path.join(PROJECT_ROOT, "frontend/android/app/build.gradle"), "utf-8");
         assert.ok(gradle.includes('applicationId "com.example.regeneratrackai"'));
-        assert.ok(gradle.includes("versionCode 2"));
-        return "Android build.gradle identifiers verified";
+        const vcMatch = gradle.match(/versionCode\s+(\d+)/);
+        assert.ok(vcMatch && Number(vcMatch[1]) >= 2, "versionCode must be >= 2");
+        assert.match(gradle, /versionName\s+"[\d.]+"/);
+        return `Android build.gradle verified (versionCode=${vcMatch[1]})`;
       }),
       this.def("MOB-UNT-012", "Unit", "Android Manifest", "AndroidManifest.xml", "Verify INTERNET Permission & MainActivity Exported Flag", "High", "LOCAL", "Read AndroidManifest.xml", "Check INTERNET permission & MAIN launcher", "Manifest declares INTERNET & MAIN/LAUNCHER", async () => {
         const xml = fs.readFileSync(path.join(PROJECT_ROOT, "frontend/android/app/src/main/AndroidManifest.xml"), "utf-8");

@@ -1,8 +1,9 @@
-import { useState } from "react";
-import { BrowserRouter, Routes, Route, Navigate, useLocation } from "react-router-dom";
+import { useState, useEffect } from "react";
+import { BrowserRouter, Routes, Route, Navigate, useLocation, useNavigate } from "react-router-dom";
 import { AuthProvider, useAuth } from "./context/AuthContext";
-import { ToastProvider } from "./context/ToastContext";
+import { ToastProvider, useToast } from "./context/ToastContext";
 import { ThemeProvider } from "./context/ThemeContext";
+import { hideSplashSafely, registerAndroidBackButton } from "./utils/mobileBridge";
 
 import Layout from "./components/Layout";
 import LoginPage from "./pages/LoginPage";
@@ -125,12 +126,49 @@ function RequireRole({ role: requiredRole, children }) {
   return children;
 }
 
+function AndroidLifecycleBridge() {
+  const navigate = useNavigate();
+  const location = useLocation();
+  const { addToast } = useToast();
+
+  useEffect(() => {
+    hideSplashSafely();
+  }, []);
+
+  useEffect(() => {
+    const isRootRoute = location.pathname === "/" || location.pathname === "/login";
+    let warned = false;
+    return registerAndroidBackButton({
+      onNavigateBack: () => {
+        if (!isRootRoute) {
+          navigate(-1);
+          return true;
+        }
+        return false;
+      },
+      shouldConfirmExit: () => {
+        if (!warned) {
+          warned = true;
+          addToast("Press back again to exit RegeneraTrack AI", "info");
+          setTimeout(() => {
+            warned = false;
+          }, 2000);
+        }
+        return true;
+      },
+    });
+  }, [location.pathname, navigate, addToast]);
+
+  return null;
+}
+
 export default function App() {
   return (
     <ThemeProvider>
       <AuthProvider>
         <ToastProvider>
           <BrowserRouter basename={import.meta.env.BASE_URL}>
+          <AndroidLifecycleBridge />
           <Routes>
             <Route path="/login" element={<LoginPage />} />
 

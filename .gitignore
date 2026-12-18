@@ -55,8 +55,12 @@ htmlcov/
 .coverage
 .pytest_cache/
 
-# Binary & Firebase / IDE cache
+# Binary & Firebase / IDE cache / Keystores
 *.apk
+*.aab
+*.jks
+*.keystore
+keystore.properties
 .firebase/
 .idea/
 

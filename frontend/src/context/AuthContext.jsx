@@ -15,6 +15,7 @@ import {
 } from "firebase/auth";
 import { auth, signInWithGooglePopup, db } from "../services/firebase";
 import { doc, getDoc, setDoc } from "firebase/firestore";
+import { isNativePlatform } from "../utils/mobileBridge";
 
 const AuthContext = createContext(null);
 
@@ -157,18 +158,22 @@ export const AuthProvider = ({ children }) => {
         await updateProfile(createdUser, { displayName: fullName.trim() });
       }
 
-      // Send verification email with continue URL fallback if domain isn't whitelisted yet
-      const continueUrl = `${window.location.origin}${import.meta.env.BASE_URL || "/"}login`;
-      try {
-        await sendEmailVerification(createdUser, { url: continueUrl, handleCodeInApp: false });
-      } catch (verErr) {
-        if (
-          verErr?.code === "auth/unauthorized-continue-uri" ||
-          verErr?.code === "auth/invalid-continue-uri"
-        ) {
-          await sendEmailVerification(createdUser);
-        } else {
-          throw verErr;
+      // Send verification email with continue URL fallback if domain isn't whitelisted or running natively
+      if (isNativePlatform()) {
+        await sendEmailVerification(createdUser);
+      } else {
+        const continueUrl = `${window.location.origin}${import.meta.env.BASE_URL || "/"}login`;
+        try {
+          await sendEmailVerification(createdUser, { url: continueUrl, handleCodeInApp: false });
+        } catch (verErr) {
+          if (
+            verErr?.code === "auth/unauthorized-continue-uri" ||
+            verErr?.code === "auth/invalid-continue-uri"
+          ) {
+            await sendEmailVerification(createdUser);
+          } else {
+            throw verErr;
+          }
         }
       }
 
@@ -239,10 +244,10 @@ export const AuthProvider = ({ children }) => {
         return { success: true };
       }
       if (gResult?.code === "auth/popup-blocked") {
-        return { success: false, error: "Sign-in popup was blocked by your browser. Please allow popups for localhost and try again." };
+        return { success: false, error: "Sign-in popup was blocked. Please allow popups or sign in with Email/Password." };
       }
       if (gResult?.code === "auth/unauthorized-domain") {
-        return { success: false, error: "Unauthorized domain for Google Sign-In. Please open the app via http://localhost:5173." };
+        return { success: false, error: "Google OAuth domain is not authorized for this origin. Use Email/Password login on mobile builds or add this domain in Firebase Console." };
       }
       if (gResult?.code === "auth/popup-closed-by-user") {
         return { success: false, error: "Google sign-in popup was closed." };
@@ -320,6 +325,10 @@ export const AuthProvider = ({ children }) => {
   };
 
   const sendVerificationWithFallback = async (firebaseUser) => {
+    if (isNativePlatform()) {
+      await sendEmailVerification(firebaseUser);
+      return;
+    }
     const continueUrl = `${window.location.origin}${import.meta.env.BASE_URL || "/"}login`;
     try {
       await sendEmailVerification(firebaseUser, { url: continueUrl, handleCodeInApp: false });
@@ -392,18 +401,22 @@ export const AuthProvider = ({ children }) => {
     if (!cleanEmail) {
       return { success: false, error: "Please enter your institutional work email address." };
     }
-    const continueUrl = `${window.location.origin}${import.meta.env.BASE_URL || "/"}login`;
     try {
-      try {
-        await sendPasswordResetEmail(auth, cleanEmail, { url: continueUrl, handleCodeInApp: false });
-      } catch (cfgErr) {
-        if (
-          cfgErr?.code === "auth/unauthorized-continue-uri" ||
-          cfgErr?.code === "auth/invalid-continue-uri"
-        ) {
-          await sendPasswordResetEmail(auth, cleanEmail);
-        } else {
-          throw cfgErr;
+      if (isNativePlatform()) {
+        await sendPasswordResetEmail(auth, cleanEmail);
+      } else {
+        const continueUrl = `${window.location.origin}${import.meta.env.BASE_URL || "/"}login`;
+        try {
+          await sendPasswordResetEmail(auth, cleanEmail, { url: continueUrl, handleCodeInApp: false });
+        } catch (cfgErr) {
+          if (
+            cfgErr?.code === "auth/unauthorized-continue-uri" ||
+            cfgErr?.code === "auth/invalid-continue-uri"
+          ) {
+            await sendPasswordResetEmail(auth, cleanEmail);
+          } else {
+            throw cfgErr;
+          }
         }
       }
       return {
