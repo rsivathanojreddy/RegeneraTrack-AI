@@ -1,15 +1,15 @@
 ============================================================
 RegeneraTrack AI — Android Appium E2E Execution Log
 ============================================================
-Build Number : 20
-Executed At  : 2026-12-18T11:47:34.281Z
+Build Number : 21
+Executed At  : 2026-12-18T12:00:41.525Z
 Report URL   : https://rsivathanojreddy.github.io/RegeneraTrack-AI/reports/latest/execution-report.html
 Verdict      : FAIL (NOT DEPLOYABLE)
-Totals       : Total=116, Passed=73, Failed=2, Skipped=41, ExecutedPassRate=97.33%
+Totals       : Total=116, Passed=74, Failed=1, Skipped=41, ExecutedPassRate=98.67%
 
 Environment:
-  - Generated At: 2026-12-18T11:47:34.048Z
-  - Build Number: 20
+  - Generated At: 2026-12-18T12:00:41.246Z
+  - Build Number: 21
   - Application Package: com.example.regeneratrackai
   - Main Activity: .MainActivity
   - APK File: /home/runner/work/RegeneraTrack-AI/RegeneraTrack-AI/RegeneraTrack-AI.apk
@@ -18,139 +18,131 @@ Environment:
   - Execution Mode: LIVE_APPIUM_NODEJS_E2E
 
 Test Execution Trace:
-[2026-12-18T11:46:40.950Z] [PASS] MOB-UIX-001 | UI/UX | Native Splash | Verify Android Splash & MainActivity Transition (0.54s) -> Foreground package=com.example.regeneratrackai
-[2026-12-18T11:46:47.710Z] [PASS] MOB-UIX-002 | UI/UX | Mobile Viewport | Verify Responsive Mobile Viewport & No Horizontal Overflow (6.76s) -> Mobile viewport=320x616
-[2026-12-18T11:46:48.751Z] [PASS] MOB-UIX-003 | UI/UX | Login Branding | Verify Mobile Login Logo, H1 & Enterprise Subtitle (1.04s) -> Mobile login branding verified
-[2026-12-18T11:46:50.379Z] [PASS] MOB-UIX-004 | UI/UX | Login Tabs UX | Verify Touch Switching Across Sign In / Register / SMS Tabs (1.63s) -> All 3 mobile auth tabs respond to touch
-[2026-12-18T11:46:51.168Z] [PASS] MOB-UIX-005 | UI/UX | Password UX | Verify Mobile Show / Hide Password Toggle (0.79s) -> Mobile password toggle verified
-[2026-12-18T11:46:51.686Z] [PASS] MOB-UIX-006 | UI/UX | Institutional SSO UX | Verify Continue with institutional SSO Button & SVG Icon (0.52s) -> Institutional SSO button visible
-[2026-12-18T11:46:52.395Z] [PASS] MOB-UIX-007 | UI/UX | Modal UX | Verify Forgot Password Mobile Modal Overlay & Cancel (0.71s) -> Mobile Reset Password modal verified
-[2026-12-18T11:47:12.856Z] [FAIL] MOB-UIX-008 | UI/UX | Role Selector UX | Verify Mobile Role Dropdown (Periodontist / Researcher) Selection (20.46s) -> Failed: element ("//select/option[@value='researcher']") still not displayed after 20000ms
-    ERROR: Error: element ("//select/option[@value='researcher']") still not displayed after 20000ms
-    at file:///home/runner/work/RegeneraTrack-AI/RegeneraTrack-AI/appium-tests/node_modules/webdriverio/build/node.js:6474:15
-    at async Element.wrapCommandFn (file:///home/runner/work/RegeneraTrack-AI/RegeneraTrack-AI/appium-tests/node_modules/@wdio/utils/build/index.js:1100:23)
-    at async Element.elementErrorHandlerCallbackFn (file:///home/runner/work/RegeneraTrack-AI/RegeneraTrack-AI/appium-tests/node_modules/webdriverio/build/node.js:10494:24)
-    at async Element.wrapCommandFn (file:///home/runner/work/RegeneraTrack-AI/RegeneraTrack-AI/appium-tests/node_modules/@wdio/utils/build/index.js:1100:23)
-    at async Element.wrapCommandFn (file:///home/runner/work/RegeneraTrack-AI/RegeneraTrack-AI/appium-tests/node_modules/@wdio/utils/build/index.js:1100:23)
-    at async Element.elementErrorHandlerCallbackFn (file:///home/runner/work/RegeneraTrack-AI/RegeneraTrack-AI/appium-tests/node_modules/webdriverio/build/node.js:10494:24)
-    at async Element.wrapCommandFn (file:///home/runner/work/RegeneraTrack-AI/RegeneraTrack-AI/appium-tests/node_modules/@wdio/utils/build/index.js:1100:23)
-    at async AndroidAppiumManager.waitVisible (file:///home/runner/work/RegeneraTrack-AI/RegeneraTrack-AI/appium-tests/src/driverManager.js:168:5)
-    at async AndroidAppiumManager.click (file:///home/runner/work/RegeneraTrack-AI/RegeneraTrack-AI/appium-tests/src/driverManager.js:179:16)
-    at async file:///home/runner/work/RegeneraTrack-AI/RegeneraTrack-AI/appium-tests/src/e2eSuite.js:119:9
-    at async RegeneraTrackAndroidE2ESuite.executeCase (file:///home/runner/work/RegeneraTrack-AI/RegeneraTrack-AI/appium-tests/src/e2eSuite.js:853:22)
-    at async RegeneraTrackAndroidE2ESuite.runAll (file:///home/runner/work/RegeneraTrack-AI/RegeneraTrack-AI/appium-tests/src/e2eSuite.js:840:20)
-    at async main (file:///home/runner/work/RegeneraTrack-AI/RegeneraTrack-AI/appium-tests/src/runTests.js:46:17)
-[2026-12-18T11:47:13.500Z] [PASS] MOB-UIX-009 | UI/UX | SMS Form UX | Verify Mobile Tel Input Keyboard Type & Recaptcha Container (0.64s) -> Mobile tel input verified
-[2026-12-18T11:47:13.768Z] [PASS] MOB-UIX-010 | UI/UX | Tailwind Styles | Verify Bundled Tailwind CSS Applied in Android WebView (0.27s) -> WebView background=rgb(255, 255, 255)
-[2026-12-18T11:47:13.768Z] [SKIP] MOB-UIX-011 | UI/UX | Dashboard UX | Verify Mobile Dashboard Fusion Banner & KPI Stack (0s) -> Skipped: Requires authenticated mobile session (set APPIUM_TEST_EMAIL & APPIUM_TEST_PASSWORD).
-[2026-12-18T11:47:13.768Z] [SKIP] MOB-UIX-012 | UI/UX | Sidebar UX | Verify Sidebar Navigation Scrollability on Mobile (0s) -> Skipped: Requires authenticated mobile session (set APPIUM_TEST_EMAIL & APPIUM_TEST_PASSWORD).
-[2026-12-18T11:47:13.768Z] [SKIP] MOB-UIX-013 | UI/UX | Theme Toggle UX | Verify Dark / Light Theme Toggle Inside WebView (0s) -> Skipped: Requires authenticated mobile session (set APPIUM_TEST_EMAIL & APPIUM_TEST_PASSWORD).
-[2026-12-18T11:47:13.768Z] [SKIP] MOB-UIX-014 | UI/UX | Directory UX | Verify Patient Directory Card & Search Layout (0s) -> Skipped: Requires authenticated mobile session (set APPIUM_TEST_EMAIL & APPIUM_TEST_PASSWORD).
-[2026-12-18T11:47:13.768Z] [SKIP] MOB-UIX-015 | UI/UX | Registration UX | Verify Patient Registration Form Step Badges & Scroll (0s) -> Skipped: Requires authenticated mobile session (set APPIUM_TEST_EMAIL & APPIUM_TEST_PASSWORD).
-[2026-12-18T11:47:13.768Z] [SKIP] MOB-UIX-016 | UI/UX | CBCT UX | Verify CBCT Upload Zone & Scan Canvas Preview Panel (0s) -> Skipped: Requires authenticated mobile session (set APPIUM_TEST_EMAIL & APPIUM_TEST_PASSWORD).
-[2026-12-18T11:47:13.768Z] [SKIP] MOB-UIX-017 | UI/UX | Clinical UX | Verify Clinical Measurements Input Grid & Labels (0s) -> Skipped: Requires authenticated mobile session (set APPIUM_TEST_EMAIL & APPIUM_TEST_PASSWORD).
-[2026-12-18T11:47:13.768Z] [SKIP] MOB-UIX-018 | UI/UX | Biomarker UX | Verify Biomarker Normal Range Badges & Input Grid (0s) -> Skipped: Requires authenticated mobile session (set APPIUM_TEST_EMAIL & APPIUM_TEST_PASSWORD).
-[2026-12-18T11:47:13.768Z] [SKIP] MOB-UIX-019 | UI/UX | Prediction UX | Verify 5-Step Workflow Bar & Demo Mode Notice (0s) -> Skipped: Requires authenticated mobile session (set APPIUM_TEST_EMAIL & APPIUM_TEST_PASSWORD).
-[2026-12-18T11:47:13.768Z] [SKIP] MOB-UIX-020 | UI/UX | Result UX | Verify RiskMeter Gauge & SHAP Contribution Bars (0s) -> Skipped: Requires authenticated mobile session (set APPIUM_TEST_EMAIL & APPIUM_TEST_PASSWORD).
-[2026-12-18T11:47:13.768Z] [SKIP] MOB-UIX-021 | UI/UX | Reports UX | Verify Hospital Report Header & PDF/Print Buttons (0s) -> Skipped: Requires authenticated mobile session (set APPIUM_TEST_EMAIL & APPIUM_TEST_PASSWORD).
-[2026-12-18T11:47:13.768Z] [SKIP] MOB-UIX-022 | UI/UX | Settings UX | Verify Appearance Mode Cards & Save Button UX (0s) -> Skipped: Requires authenticated mobile session (set APPIUM_TEST_EMAIL & APPIUM_TEST_PASSWORD).
-[2026-12-18T11:47:13.813Z] [FAIL] MOB-FNC-001 | Functional | Native Launch | Launch APK & Verify Active Activity Name (0.04s) -> Failed: this.mgr.driver.currentActivity is not a function
-    ERROR: TypeError: this.mgr.driver.currentActivity is not a function
-    at Object.fn (file:///home/runner/work/RegeneraTrack-AI/RegeneraTrack-AI/appium-tests/src/e2eSuite.js:181:43)
+[2026-12-18T12:00:04.717Z] [PASS] MOB-UIX-001 | UI/UX | Native Splash | Verify Android Splash & MainActivity Transition (0.23s) -> Foreground package=com.example.regeneratrackai
+[2026-12-18T12:00:11.153Z] [PASS] MOB-UIX-002 | UI/UX | Mobile Viewport | Verify Responsive Mobile Viewport & No Horizontal Overflow (6.44s) -> Mobile viewport=320x616
+[2026-12-18T12:00:12.322Z] [PASS] MOB-UIX-003 | UI/UX | Login Branding | Verify Mobile Login Logo, H1 & Enterprise Subtitle (1.17s) -> Mobile login branding verified
+[2026-12-18T12:00:14.126Z] [PASS] MOB-UIX-004 | UI/UX | Login Tabs UX | Verify Touch Switching Across Sign In / Register / SMS Tabs (1.8s) -> All 3 mobile auth tabs respond to touch
+[2026-12-18T12:00:14.830Z] [PASS] MOB-UIX-005 | UI/UX | Password UX | Verify Mobile Show / Hide Password Toggle (0.7s) -> Mobile password toggle verified
+[2026-12-18T12:00:15.414Z] [PASS] MOB-UIX-006 | UI/UX | Institutional SSO UX | Verify Continue with institutional SSO Button & SVG Icon (0.58s) -> Institutional SSO button visible
+[2026-12-18T12:00:16.443Z] [PASS] MOB-UIX-007 | UI/UX | Modal UX | Verify Forgot Password Mobile Modal Overlay & Cancel (1.03s) -> Mobile Reset Password modal verified
+[2026-12-18T12:00:17.591Z] [FAIL] MOB-UIX-008 | UI/UX | Role Selector UX | Verify Mobile Role Dropdown (Periodontist / Researcher) Selection (1.15s) -> Failed: Expected values to be strictly equal:
+
+'' !== 'researcher'
+
+    ERROR: AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+'' !== 'researcher'
+
+    at file:///home/runner/work/RegeneraTrack-AI/RegeneraTrack-AI/appium-tests/src/e2eSuite.js:122:16
     at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
-    at async RegeneraTrackAndroidE2ESuite.executeCase (file:///home/runner/work/RegeneraTrack-AI/RegeneraTrack-AI/appium-tests/src/e2eSuite.js:853:22)
-    at async RegeneraTrackAndroidE2ESuite.runAll (file:///home/runner/work/RegeneraTrack-AI/RegeneraTrack-AI/appium-tests/src/e2eSuite.js:840:20)
+    at async RegeneraTrackAndroidE2ESuite.executeCase (file:///home/runner/work/RegeneraTrack-AI/RegeneraTrack-AI/appium-tests/src/e2eSuite.js:859:22)
+    at async RegeneraTrackAndroidE2ESuite.runAll (file:///home/runner/work/RegeneraTrack-AI/RegeneraTrack-AI/appium-tests/src/e2eSuite.js:846:20)
     at async main (file:///home/runner/work/RegeneraTrack-AI/RegeneraTrack-AI/appium-tests/src/runTests.js:46:17)
-[2026-12-18T11:47:14.538Z] [PASS] MOB-FNC-002 | Functional | Hybrid Context | Switch Context NATIVE_APP -> WEBVIEW_com.example.regeneratrackai (0.73s) -> WEBVIEW_com.example.regeneratrackai
-[2026-12-18T11:47:17.337Z] [PASS] MOB-FNC-003 | Functional | Lifecycle | Verify App Background & Foreground Resume Preserves State (2.8s) -> App resumed cleanly from background
-[2026-12-18T11:47:17.343Z] [PASS] MOB-FNC-004 | Functional | Network API | Verify Mobile App Backend Health API Reachable (0.01s) -> Backend healthy v1.0.0
-[2026-12-18T11:47:19.757Z] [PASS] MOB-FNC-005 | Functional | Mobile Auth | Verify Register Tab Submission UI Flow (2.41s) -> Register inputs verified
-[2026-12-18T11:47:20.924Z] [PASS] MOB-FNC-006 | Functional | Mobile Auth | Verify SMS Phone Form State Transitions (1.17s) -> SMS phone input verified
-[2026-12-18T11:47:23.581Z] [PASS] MOB-FNC-007 | Functional | Route Guards | Verify Mobile Protected Routes Redirect Unauthenticated Users (2.66s) -> Protected routes redirect to /login
-[2026-12-18T11:47:23.581Z] [SKIP] MOB-FNC-008 | Functional | Mobile Auth | Authenticate Mobile Session with Test Credentials (0s) -> Skipped: Set APPIUM_TEST_EMAIL and APPIUM_TEST_PASSWORD for authenticated mobile E2E.
-[2026-12-18T11:47:23.581Z] [SKIP] MOB-FNC-009 | Functional | Dashboard | Verify Dashboard Live KPI Sync & Navigation CTA (0s) -> Skipped: Requires authenticated mobile session (set APPIUM_TEST_EMAIL & APPIUM_TEST_PASSWORD).
-[2026-12-18T11:47:23.581Z] [SKIP] MOB-FNC-010 | Functional | Dashboard | Tap Launch Prediction Pipeline Navigates to /prediction (0s) -> Skipped: Requires authenticated mobile session (set APPIUM_TEST_EMAIL & APPIUM_TEST_PASSWORD).
-[2026-12-18T11:47:23.581Z] [SKIP] MOB-FNC-011 | Functional | Patient Directory | Verify Patient Directory Loads Demo/Firestore Patients (0s) -> Skipped: Requires authenticated mobile session (set APPIUM_TEST_EMAIL & APPIUM_TEST_PASSWORD).
-[2026-12-18T11:47:23.581Z] [SKIP] MOB-FNC-012 | Functional | Patient Directory | Filter Patients by Name Search Query (0s) -> Skipped: Requires authenticated mobile session (set APPIUM_TEST_EMAIL & APPIUM_TEST_PASSWORD).
-[2026-12-18T11:47:23.581Z] [SKIP] MOB-FNC-013 | Functional | Patient Registration | Submit New Patient Demographics & Systemic Risks (0s) -> Skipped: Requires authenticated mobile session (set APPIUM_TEST_EMAIL & APPIUM_TEST_PASSWORD).
-[2026-12-18T11:47:23.581Z] [SKIP] MOB-FNC-014 | Functional | CBCT Imaging | Attach Sample CBCT PNG & Trigger Preprocessing (0s) -> Skipped: Requires authenticated mobile session (set APPIUM_TEST_EMAIL & APPIUM_TEST_PASSWORD).
-[2026-12-18T11:47:23.581Z] [SKIP] MOB-FNC-015 | Functional | Clinical Data | Record Pocket Depth, CAL & Tooth Number (0s) -> Skipped: Requires authenticated mobile session (set APPIUM_TEST_EMAIL & APPIUM_TEST_PASSWORD).
-[2026-12-18T11:47:23.581Z] [SKIP] MOB-FNC-016 | Functional | Biomarkers | Record IL-6, MMP-8 & Vitamin D Biomarkers (0s) -> Skipped: Requires authenticated mobile session (set APPIUM_TEST_EMAIL & APPIUM_TEST_PASSWORD).
-[2026-12-18T11:47:23.581Z] [SKIP] MOB-FNC-017 | Functional | AI Prediction | Execute Multimodal AI Inference Pipeline on Mobile (0s) -> Skipped: Requires authenticated mobile session (set APPIUM_TEST_EMAIL & APPIUM_TEST_PASSWORD).
-[2026-12-18T11:47:23.581Z] [SKIP] MOB-FNC-018 | Functional | Result Page | Verify Outcome Probability %, Risk Level & Bone Gain (0s) -> Skipped: Requires authenticated mobile session (set APPIUM_TEST_EMAIL & APPIUM_TEST_PASSWORD).
-[2026-12-18T11:47:23.581Z] [SKIP] MOB-FNC-019 | Functional | Medical Reports | Navigate from Result to Report Hub (0s) -> Skipped: Requires authenticated mobile session (set APPIUM_TEST_EMAIL & APPIUM_TEST_PASSWORD).
-[2026-12-18T11:47:23.581Z] [SKIP] MOB-FNC-020 | Functional | Medical Reports | Verify Hospital Report Payload & Print/PDF Actions (0s) -> Skipped: Requires authenticated mobile session (set APPIUM_TEST_EMAIL & APPIUM_TEST_PASSWORD).
-[2026-12-18T11:47:23.581Z] [SKIP] MOB-FNC-021 | Functional | Prediction History | Verify Longitudinal Prediction Timeline (0s) -> Skipped: Requires authenticated mobile session (set APPIUM_TEST_EMAIL & APPIUM_TEST_PASSWORD).
-[2026-12-18T11:47:23.581Z] [SKIP] MOB-FNC-022 | Functional | Analytics | Verify Analytics Dashboard or RBAC Guard (0s) -> Skipped: Requires authenticated mobile session (set APPIUM_TEST_EMAIL & APPIUM_TEST_PASSWORD).
-[2026-12-18T11:47:23.581Z] [SKIP] MOB-FNC-023 | Functional | Settings | Verify Settings Configuration & Local Save (0s) -> Skipped: Requires authenticated mobile session (set APPIUM_TEST_EMAIL & APPIUM_TEST_PASSWORD).
-[2026-12-18T11:47:23.581Z] [SKIP] MOB-FNC-024 | Functional | Settings | Toggle Dark Mode & Persist Theme Setting (0s) -> Skipped: Requires authenticated mobile session (set APPIUM_TEST_EMAIL & APPIUM_TEST_PASSWORD).
-[2026-12-18T11:47:23.581Z] [SKIP] MOB-FNC-025 | Functional | Admin | Verify Admin Page RBAC Guard on Mobile (0s) -> Skipped: Requires authenticated mobile session (set APPIUM_TEST_EMAIL & APPIUM_TEST_PASSWORD).
-[2026-12-18T11:47:23.581Z] [SKIP] MOB-FNC-026 | Functional | Sidebar | Verify Register Patient Header Quick-Action Button (0s) -> Skipped: Requires authenticated mobile session (set APPIUM_TEST_EMAIL & APPIUM_TEST_PASSWORD).
-[2026-12-18T11:47:23.582Z] [SKIP] MOB-FNC-027 | Functional | Clinical Flow | Verify Bleeding on Probing Checkbox Toggle (0s) -> Skipped: Requires authenticated mobile session (set APPIUM_TEST_EMAIL & APPIUM_TEST_PASSWORD).
-[2026-12-18T11:47:23.582Z] [SKIP] MOB-FNC-028 | Functional | Biomarkers | Verify All 9 Biomarker Assay Inputs Rendered (0s) -> Skipped: Requires authenticated mobile session (set APPIUM_TEST_EMAIL & APPIUM_TEST_PASSWORD).
-[2026-12-18T11:47:23.582Z] [SKIP] MOB-FNC-029 | Functional | CBCT Imaging | Verify Preprocessing Pipeline Checkboxes (CLAHE/Noise/3D) (0s) -> Skipped: Requires authenticated mobile session (set APPIUM_TEST_EMAIL & APPIUM_TEST_PASSWORD).
-[2026-12-18T11:47:23.582Z] [SKIP] MOB-FNC-030 | Functional | Prediction | Verify Patient Summary Card Updates on Patient Select (0s) -> Skipped: Requires authenticated mobile session (set APPIUM_TEST_EMAIL & APPIUM_TEST_PASSWORD).
-[2026-12-18T11:47:23.582Z] [SKIP] MOB-FNC-031 | Functional | Navigation | Verify Android Hardware Back Button Does Not Crash App (0s) -> Skipped: Requires authenticated mobile session (set APPIUM_TEST_EMAIL & APPIUM_TEST_PASSWORD).
-[2026-12-18T11:47:23.582Z] [SKIP] MOB-FNC-032 | Functional | Session | Tap Logout Session & Confirm Return to /login (0s) -> Skipped: Requires authenticated mobile session (set APPIUM_TEST_EMAIL & APPIUM_TEST_PASSWORD).
-[2026-12-18T11:47:25.016Z] [PASS] MOB-FNC-033 | Functional | Session Security | Verify Post-Logout Navigation Redirects to /login (1.43s) -> Post-logout guard verified
-[2026-12-18T11:47:25.016Z] [PASS] MOB-UNT-001 | Unit | AI Fusion Logic | Verify Favorable Profile Returns Low Risk (>=70%) (0s) -> 96.5% (Low)
-[2026-12-18T11:47:25.016Z] [PASS] MOB-UNT-002 | Unit | AI Fusion Logic | Verify Heavy Smoker Penalty Applied Accurately (0s) -> 89% vs 69%
-[2026-12-18T11:47:25.016Z] [PASS] MOB-UNT-003 | Unit | AI Fusion Logic | Verify Type 1 Diabetes Penalty Exceeds Type 2 (0s) -> 68% < 72%
-[2026-12-18T11:47:25.016Z] [PASS] MOB-UNT-004 | Unit | AI Fusion Logic | Verify Deep Pocket (>7mm) Lowers Probability (0s) -> Deep pocket penalty verified
-[2026-12-18T11:47:25.017Z] [PASS] MOB-UNT-005 | Unit | AI Fusion Logic | Verify MMP-8 > 140 Penalty & Vit D >= 30 Bonus (0s) -> Biomarker scoring verified
-[2026-12-18T11:47:25.017Z] [PASS] MOB-UNT-006 | Unit | AI Fusion Logic | Verify Output Clamped in [10.0, 96.5] (0s) -> Clamped=96.5%
-[2026-12-18T11:47:25.017Z] [PASS] MOB-UNT-007 | Unit | AI Fusion Logic | Verify Confidence Score Capped at <= 98.0% (0s) -> Confidence upper bound verified
-[2026-12-18T11:47:25.017Z] [PASS] MOB-UNT-008 | Unit | AI Fusion Logic | Verify Bone Gain [0.5, 5.5] & Healing [15, 98] (0s) -> boneGain=4.6mm, healing=93
-[2026-12-18T11:47:25.017Z] [PASS] MOB-UNT-009 | Unit | AI Fusion Logic | Verify Medium Risk Tier [45.0, 69.9] (0s) -> Medium tier boundary verified
-[2026-12-18T11:47:25.017Z] [PASS] MOB-UNT-010 | Unit | Capacitor Config | Verify AppId, AppName & WebDir Configuration (0s) -> appId=com.example.regeneratrackai, appName=RegeneraTrack AI
-[2026-12-18T11:47:25.018Z] [PASS] MOB-UNT-011 | Unit | Android Gradle | Verify Android ApplicationId, VersionCode & VersionName (0s) -> Android build.gradle verified (versionCode=3)
-[2026-12-18T11:47:25.018Z] [PASS] MOB-UNT-012 | Unit | Android Manifest | Verify INTERNET Permission & MainActivity Exported Flag (0s) -> AndroidManifest.xml permissions & launcher verified
-[2026-12-18T11:47:25.018Z] [PASS] MOB-UNT-013 | Unit | Excel Reporter | Verify Category & Deployable Status Aggregation (0s) -> Appium Excel computeMetrics() verified
-[2026-12-18T11:47:25.018Z] [PASS] MOB-UNT-014 | Unit | Excel Reporter | Verify Empty Metrics Safe Against NaN (0s) -> Zero-division safe
-[2026-12-18T11:47:25.019Z] [PASS] MOB-UNT-015 | Unit | Test Fixture | Verify Synthetic CBCT PNG Generator Header & Size (0s) -> Valid PNG (221 bytes)
-[2026-12-18T11:47:25.019Z] [PASS] MOB-UNT-016 | Unit | ID Format | Verify Mobile Local Patient ID Format REG-YYYY-XXXXXX (0s) -> Patient ID regex verified
-[2026-12-18T11:47:25.019Z] [PASS] MOB-UNT-017 | Unit | Auth Guard | Verify Mobile Registration Cannot Self-Assign Admin Role (0s) -> Privilege escalation guard verified
-[2026-12-18T11:47:25.020Z] [PASS] MOB-UNT-018 | Unit | Suite Integrity | Verify >100 Unique Mobile Test Cases with Zero Duplicates (0s) -> Verified 116 unique mobile test cases
-[2026-12-18T11:47:26.065Z] [PASS] MOB-VAL-001 | Validation | Login Form | Verify Empty Mobile Login Blocked by HTML5 Required (1.04s) -> Empty mobile login blocked
-[2026-12-18T11:47:27.125Z] [PASS] MOB-VAL-002 | Validation | Login Form | Verify Malformed Email Rejected by type=email Validation (1.06s) -> Email mismatch caught
-[2026-12-18T11:47:31.186Z] [PASS] MOB-VAL-003 | Validation | Login Auth | Verify Invalid Mobile Credentials Stay on /login (4.06s) -> Invalid mobile credentials rejected
-[2026-12-18T11:47:32.029Z] [PASS] MOB-VAL-004 | Validation | Register Form | Verify Mobile Register Requires Full Name (0.84s) -> Full Name required verified
-[2026-12-18T11:47:32.922Z] [PASS] MOB-VAL-005 | Validation | SMS Form | Verify Mobile SMS Tab Requires Phone Number (0.89s) -> SMS phone required verified
-[2026-12-18T11:47:32.922Z] [SKIP] MOB-VAL-006 | Validation | Patient Form | Verify Patient Age Min/Max Bounds (1..120) (0s) -> Skipped: Requires authenticated mobile session (set APPIUM_TEST_EMAIL & APPIUM_TEST_PASSWORD).
-[2026-12-18T11:47:32.922Z] [SKIP] MOB-VAL-007 | Validation | Clinical Form | Verify Pocket Depth Min/Max Bounds (0..15) (0s) -> Skipped: Requires authenticated mobile session (set APPIUM_TEST_EMAIL & APPIUM_TEST_PASSWORD).
-[2026-12-18T11:47:32.922Z] [SKIP] MOB-VAL-008 | Validation | Clinical Form | Verify Plaque Index Bounds (0..3) (0s) -> Skipped: Requires authenticated mobile session (set APPIUM_TEST_EMAIL & APPIUM_TEST_PASSWORD).
-[2026-12-18T11:47:32.922Z] [SKIP] MOB-VAL-009 | Validation | CBCT Upload | Verify Accept Filter Restricts to DICOM/PNG/JPEG (0s) -> Skipped: Requires authenticated mobile session (set APPIUM_TEST_EMAIL & APPIUM_TEST_PASSWORD).
-[2026-12-18T11:47:32.932Z] [PASS] MOB-VAL-010 | Validation | API Auth | Verify Backend Rejects Malformed Email (422) (0.01s) -> HTTP 422
-[2026-12-18T11:47:32.941Z] [PASS] MOB-VAL-011 | Validation | API Auth | Verify Backend Rejects Password < 6 Chars (422) (0.01s) -> HTTP 422
-[2026-12-18T11:47:32.983Z] [PASS] MOB-VAL-012 | Validation | API Auth | Verify Backend Rejects Wrong Password (401) (0.04s) -> HTTP 401
-[2026-12-18T11:47:32.988Z] [PASS] MOB-VAL-013 | Validation | API Security | Verify Backend Blocks Unauthenticated Patient List (401) (0s) -> HTTP 401
-[2026-12-18T11:47:32.991Z] [PASS] MOB-VAL-014 | Validation | API Security | Verify Backend Rejects Forged JWT Token (401) (0s) -> HTTP 401
-[2026-12-18T11:47:32.994Z] [PASS] MOB-VAL-015 | Validation | API Security | Verify Backend Blocks Unauthenticated Settings Write (401) (0s) -> HTTP 401
-[2026-12-18T11:47:32.997Z] [PASS] MOB-VAL-016 | Validation | API Validation | Verify Backend CSV Export Endpoint Requires Auth (401) (0s) -> HTTP 401
-[2026-12-18T11:47:33.000Z] [PASS] MOB-VAL-017 | Validation | API Validation | Verify Reports Endpoint Protects Unauthenticated Access (401) (0s) -> HTTP 401
-[2026-12-18T11:47:33.001Z] [PASS] MOB-VAL-018 | Validation | CORS Validation | Verify Backend CORS Allows Capacitor Origin http://localhost (0s) -> CORS allow-origin=http://localhost
-[2026-12-18T11:47:33.003Z] [PASS] MOB-VAL-019 | Validation | API Auth Guard | Verify Clinical Data Route Protects Unauthenticated Mobile Access (401) (0s) -> HTTP 401
-[2026-12-18T11:47:33.005Z] [PASS] MOB-VAL-020 | Validation | API Auth Guard | Verify Biomarkers Route Protects Unauthenticated Mobile Access (401) (0s) -> HTTP 401
-[2026-12-18T11:47:33.007Z] [PASS] MOB-VAL-021 | Validation | API Auth Guard | Verify CBCT Route Protects Unauthenticated Mobile Access (401) (0s) -> HTTP 401
-[2026-12-18T11:47:33.009Z] [PASS] MOB-VAL-022 | Validation | API Auth Guard | Verify Predictions Route Protects Unauthenticated Mobile Access (401) (0s) -> HTTP 401
-[2026-12-18T11:47:33.012Z] [PASS] MOB-VAL-023 | Validation | API Auth Guard | Verify Analytics Summary Route Protects Unauthenticated Access (401) (0s) -> HTTP 401
-[2026-12-18T11:47:33.015Z] [PASS] MOB-VAL-024 | Validation | API Auth Guard | Verify Mobile Forgot Password Rejects Malformed Email (422) (0s) -> HTTP 422
-[2026-12-18T11:47:33.016Z] [PASS] MOB-VAL-025 | Validation | HTTP Method Guard | Verify Unsupported POST on Mobile Health Check Returns 405 (0s) -> HTTP 405
-[2026-12-18T11:47:33.017Z] [PASS] MOB-VAL-026 | Validation | Security Headers | Verify Backend Security Headers Present for Mobile Clients (0s) -> nosniff & DENY verified
-[2026-12-18T11:47:33.017Z] [PASS] MOB-DEP-001 | Deployable Status | Android APK | Verify Packaged Android APK Exists & Size > 1 MB (0s) -> RegeneraTrack-AI.apk (4.46 MB)
-[2026-12-18T11:47:33.017Z] [PASS] MOB-DEP-002 | Deployable Status | Capacitor Assets | Verify Capacitor Bundled WebView Assets Exist (0s) -> Capacitor public assets ready (6 files)
-[2026-12-18T11:47:33.018Z] [PASS] MOB-DEP-003 | Deployable Status | Capacitor Config | Verify Android Embedded Capacitor Config Matches Frontend (0s) -> Synced appId=com.example.regeneratrackai
-[2026-12-18T11:47:33.018Z] [PASS] MOB-DEP-004 | Deployable Status | Android SDK | Verify Android SDK Directory Configured & Exists (0s) -> ADB verified (/usr/local/lib/android/sdk/platform-tools/adb)
-[2026-12-18T11:47:33.018Z] [PASS] MOB-DEP-005 | Deployable Status | Gradle Wrapper | Verify Android Gradle Build Wrapper & Settings Exist (0s) -> Gradle wrapper and settings.gradle present
-[2026-12-18T11:47:33.018Z] [PASS] MOB-DEP-006 | Deployable Status | MainActivity | Verify Capacitor BridgeActivity Java Class Exists (0s) -> MainActivity extends BridgeActivity
-[2026-12-18T11:47:33.018Z] [PASS] MOB-DEP-007 | Deployable Status | App Icons | Verify Android Adaptive Launcher Icons & Splash Assets (0s) -> xxxhdpi launcher icon and splash screen verified
-[2026-12-18T11:47:33.018Z] [PASS] MOB-DEP-008 | Deployable Status | Gradle Dependencies | Verify Proguard & Release BuildType Configuration (0s) -> Release buildType verified
-[2026-12-18T11:47:33.019Z] [PASS] MOB-DEP-009 | Deployable Status | Backend Endpoint | Verify Backend API Service Ready for Mobile Clients (0s) -> Backend /health 200 OK
-[2026-12-18T11:47:33.019Z] [PASS] MOB-DEP-010 | Deployable Status | Firebase Config | Verify Firebase Auth/Firestore Rules Ready for Mobile (0s) -> Firebase hosting & security rules verified
-[2026-12-18T11:47:33.019Z] [PASS] MOB-DEP-011 | Deployable Status | Node Appium Suite | Verify Node.js WebdriverIO + ExcelJS Dependencies Installed (0s) -> webdriverio & exceljs installed in appium-tests/node_modules
-[2026-12-18T11:47:33.026Z] [PASS] MOB-DEP-012 | Deployable Status | ADB Device | Verify Android Emulator or USB Device Attached for Live Appium (0.01s) -> Connected device(s): emulator-5554
-[2026-12-18T11:47:33.032Z] [PASS] MOB-DEP-013 | Deployable Status | Appium Server | Verify Appium 2 UiAutomator2 Server Running for Live Execution (0.01s) -> Appium server reachable
-[2026-12-18T11:47:33.033Z] [PASS] MOB-DEP-014 | Deployable Status | CI/CD Pipeline | Verify Automated Build & Backend Test CI Pipeline (0s) -> CI/CD pipeline verified
-[2026-12-18T11:47:33.033Z] [PASS] MOB-DEP-015 | Deployable Status | Cleartext & WebView | Verify AndroidManifest Declares INTERNET Permission & MainActivity Launcher (0s) -> AndroidManifest permissions & launcher verified
-[2026-12-18T11:47:33.033Z] [PASS] MOB-DEP-016 | Deployable Status | Mobile Theme | Verify Mobile WebView Light/Dark Theme Switcher Present (0s) -> Mobile WebView ThemeContext verified
-[2026-12-18T11:47:33.033Z] [PASS] MOB-DEP-017 | Deployable Status | Report Archive | Verify Appium HTML, Excel & Markdown Report Publisher Ready (0s) -> Appium HTML/Excel report publisher verified
+[2026-12-18T12:00:19.027Z] [PASS] MOB-UIX-009 | UI/UX | SMS Form UX | Verify Mobile Tel Input Keyboard Type & Recaptcha Container (1.44s) -> Mobile tel input verified
+[2026-12-18T12:00:19.343Z] [PASS] MOB-UIX-010 | UI/UX | Tailwind Styles | Verify Bundled Tailwind CSS Applied in Android WebView (0.32s) -> WebView background=rgb(255, 255, 255)
+[2026-12-18T12:00:19.344Z] [SKIP] MOB-UIX-011 | UI/UX | Dashboard UX | Verify Mobile Dashboard Fusion Banner & KPI Stack (0s) -> Skipped: Requires authenticated mobile session (set APPIUM_TEST_EMAIL & APPIUM_TEST_PASSWORD).
+[2026-12-18T12:00:19.344Z] [SKIP] MOB-UIX-012 | UI/UX | Sidebar UX | Verify Sidebar Navigation Scrollability on Mobile (0s) -> Skipped: Requires authenticated mobile session (set APPIUM_TEST_EMAIL & APPIUM_TEST_PASSWORD).
+[2026-12-18T12:00:19.344Z] [SKIP] MOB-UIX-013 | UI/UX | Theme Toggle UX | Verify Dark / Light Theme Toggle Inside WebView (0s) -> Skipped: Requires authenticated mobile session (set APPIUM_TEST_EMAIL & APPIUM_TEST_PASSWORD).
+[2026-12-18T12:00:19.344Z] [SKIP] MOB-UIX-014 | UI/UX | Directory UX | Verify Patient Directory Card & Search Layout (0s) -> Skipped: Requires authenticated mobile session (set APPIUM_TEST_EMAIL & APPIUM_TEST_PASSWORD).
+[2026-12-18T12:00:19.344Z] [SKIP] MOB-UIX-015 | UI/UX | Registration UX | Verify Patient Registration Form Step Badges & Scroll (0s) -> Skipped: Requires authenticated mobile session (set APPIUM_TEST_EMAIL & APPIUM_TEST_PASSWORD).
+[2026-12-18T12:00:19.344Z] [SKIP] MOB-UIX-016 | UI/UX | CBCT UX | Verify CBCT Upload Zone & Scan Canvas Preview Panel (0s) -> Skipped: Requires authenticated mobile session (set APPIUM_TEST_EMAIL & APPIUM_TEST_PASSWORD).
+[2026-12-18T12:00:19.344Z] [SKIP] MOB-UIX-017 | UI/UX | Clinical UX | Verify Clinical Measurements Input Grid & Labels (0s) -> Skipped: Requires authenticated mobile session (set APPIUM_TEST_EMAIL & APPIUM_TEST_PASSWORD).
+[2026-12-18T12:00:19.344Z] [SKIP] MOB-UIX-018 | UI/UX | Biomarker UX | Verify Biomarker Normal Range Badges & Input Grid (0s) -> Skipped: Requires authenticated mobile session (set APPIUM_TEST_EMAIL & APPIUM_TEST_PASSWORD).
+[2026-12-18T12:00:19.344Z] [SKIP] MOB-UIX-019 | UI/UX | Prediction UX | Verify 5-Step Workflow Bar & Demo Mode Notice (0s) -> Skipped: Requires authenticated mobile session (set APPIUM_TEST_EMAIL & APPIUM_TEST_PASSWORD).
+[2026-12-18T12:00:19.344Z] [SKIP] MOB-UIX-020 | UI/UX | Result UX | Verify RiskMeter Gauge & SHAP Contribution Bars (0s) -> Skipped: Requires authenticated mobile session (set APPIUM_TEST_EMAIL & APPIUM_TEST_PASSWORD).
+[2026-12-18T12:00:19.344Z] [SKIP] MOB-UIX-021 | UI/UX | Reports UX | Verify Hospital Report Header & PDF/Print Buttons (0s) -> Skipped: Requires authenticated mobile session (set APPIUM_TEST_EMAIL & APPIUM_TEST_PASSWORD).
+[2026-12-18T12:00:19.344Z] [SKIP] MOB-UIX-022 | UI/UX | Settings UX | Verify Appearance Mode Cards & Save Button UX (0s) -> Skipped: Requires authenticated mobile session (set APPIUM_TEST_EMAIL & APPIUM_TEST_PASSWORD).
+[2026-12-18T12:00:19.552Z] [PASS] MOB-FNC-001 | Functional | Native Launch | Launch APK & Verify Active Activity Name (0.21s) -> Active activity=.MainActivity
+[2026-12-18T12:00:20.807Z] [PASS] MOB-FNC-002 | Functional | Hybrid Context | Switch Context NATIVE_APP -> WEBVIEW_com.example.regeneratrackai (1.26s) -> WEBVIEW_com.example.regeneratrackai
+[2026-12-18T12:00:23.982Z] [PASS] MOB-FNC-003 | Functional | Lifecycle | Verify App Background & Foreground Resume Preserves State (3.17s) -> App resumed cleanly from background
+[2026-12-18T12:00:23.992Z] [PASS] MOB-FNC-004 | Functional | Network API | Verify Mobile App Backend Health API Reachable (0.01s) -> Backend healthy v1.0.0
+[2026-12-18T12:00:26.034Z] [PASS] MOB-FNC-005 | Functional | Mobile Auth | Verify Register Tab Submission UI Flow (2.04s) -> Register inputs verified
+[2026-12-18T12:00:28.240Z] [PASS] MOB-FNC-006 | Functional | Mobile Auth | Verify SMS Phone Form State Transitions (2.21s) -> SMS phone input verified
+[2026-12-18T12:00:30.881Z] [PASS] MOB-FNC-007 | Functional | Route Guards | Verify Mobile Protected Routes Redirect Unauthenticated Users (2.64s) -> Protected routes redirect to /login
+[2026-12-18T12:00:30.881Z] [SKIP] MOB-FNC-008 | Functional | Mobile Auth | Authenticate Mobile Session with Test Credentials (0s) -> Skipped: Set APPIUM_TEST_EMAIL and APPIUM_TEST_PASSWORD for authenticated mobile E2E.
+[2026-12-18T12:00:30.881Z] [SKIP] MOB-FNC-009 | Functional | Dashboard | Verify Dashboard Live KPI Sync & Navigation CTA (0s) -> Skipped: Requires authenticated mobile session (set APPIUM_TEST_EMAIL & APPIUM_TEST_PASSWORD).
+[2026-12-18T12:00:30.881Z] [SKIP] MOB-FNC-010 | Functional | Dashboard | Tap Launch Prediction Pipeline Navigates to /prediction (0s) -> Skipped: Requires authenticated mobile session (set APPIUM_TEST_EMAIL & APPIUM_TEST_PASSWORD).
+[2026-12-18T12:00:30.882Z] [SKIP] MOB-FNC-011 | Functional | Patient Directory | Verify Patient Directory Loads Demo/Firestore Patients (0s) -> Skipped: Requires authenticated mobile session (set APPIUM_TEST_EMAIL & APPIUM_TEST_PASSWORD).
+[2026-12-18T12:00:30.882Z] [SKIP] MOB-FNC-012 | Functional | Patient Directory | Filter Patients by Name Search Query (0s) -> Skipped: Requires authenticated mobile session (set APPIUM_TEST_EMAIL & APPIUM_TEST_PASSWORD).
+[2026-12-18T12:00:30.882Z] [SKIP] MOB-FNC-013 | Functional | Patient Registration | Submit New Patient Demographics & Systemic Risks (0s) -> Skipped: Requires authenticated mobile session (set APPIUM_TEST_EMAIL & APPIUM_TEST_PASSWORD).
+[2026-12-18T12:00:30.882Z] [SKIP] MOB-FNC-014 | Functional | CBCT Imaging | Attach Sample CBCT PNG & Trigger Preprocessing (0s) -> Skipped: Requires authenticated mobile session (set APPIUM_TEST_EMAIL & APPIUM_TEST_PASSWORD).
+[2026-12-18T12:00:30.882Z] [SKIP] MOB-FNC-015 | Functional | Clinical Data | Record Pocket Depth, CAL & Tooth Number (0s) -> Skipped: Requires authenticated mobile session (set APPIUM_TEST_EMAIL & APPIUM_TEST_PASSWORD).
+[2026-12-18T12:00:30.882Z] [SKIP] MOB-FNC-016 | Functional | Biomarkers | Record IL-6, MMP-8 & Vitamin D Biomarkers (0s) -> Skipped: Requires authenticated mobile session (set APPIUM_TEST_EMAIL & APPIUM_TEST_PASSWORD).
+[2026-12-18T12:00:30.882Z] [SKIP] MOB-FNC-017 | Functional | AI Prediction | Execute Multimodal AI Inference Pipeline on Mobile (0s) -> Skipped: Requires authenticated mobile session (set APPIUM_TEST_EMAIL & APPIUM_TEST_PASSWORD).
+[2026-12-18T12:00:30.882Z] [SKIP] MOB-FNC-018 | Functional | Result Page | Verify Outcome Probability %, Risk Level & Bone Gain (0s) -> Skipped: Requires authenticated mobile session (set APPIUM_TEST_EMAIL & APPIUM_TEST_PASSWORD).
+[2026-12-18T12:00:30.882Z] [SKIP] MOB-FNC-019 | Functional | Medical Reports | Navigate from Result to Report Hub (0s) -> Skipped: Requires authenticated mobile session (set APPIUM_TEST_EMAIL & APPIUM_TEST_PASSWORD).
+[2026-12-18T12:00:30.882Z] [SKIP] MOB-FNC-020 | Functional | Medical Reports | Verify Hospital Report Payload & Print/PDF Actions (0s) -> Skipped: Requires authenticated mobile session (set APPIUM_TEST_EMAIL & APPIUM_TEST_PASSWORD).
+[2026-12-18T12:00:30.882Z] [SKIP] MOB-FNC-021 | Functional | Prediction History | Verify Longitudinal Prediction Timeline (0s) -> Skipped: Requires authenticated mobile session (set APPIUM_TEST_EMAIL & APPIUM_TEST_PASSWORD).
+[2026-12-18T12:00:30.882Z] [SKIP] MOB-FNC-022 | Functional | Analytics | Verify Analytics Dashboard or RBAC Guard (0s) -> Skipped: Requires authenticated mobile session (set APPIUM_TEST_EMAIL & APPIUM_TEST_PASSWORD).
+[2026-12-18T12:00:30.882Z] [SKIP] MOB-FNC-023 | Functional | Settings | Verify Settings Configuration & Local Save (0s) -> Skipped: Requires authenticated mobile session (set APPIUM_TEST_EMAIL & APPIUM_TEST_PASSWORD).
+[2026-12-18T12:00:30.882Z] [SKIP] MOB-FNC-024 | Functional | Settings | Toggle Dark Mode & Persist Theme Setting (0s) -> Skipped: Requires authenticated mobile session (set APPIUM_TEST_EMAIL & APPIUM_TEST_PASSWORD).
+[2026-12-18T12:00:30.882Z] [SKIP] MOB-FNC-025 | Functional | Admin | Verify Admin Page RBAC Guard on Mobile (0s) -> Skipped: Requires authenticated mobile session (set APPIUM_TEST_EMAIL & APPIUM_TEST_PASSWORD).
+[2026-12-18T12:00:30.882Z] [SKIP] MOB-FNC-026 | Functional | Sidebar | Verify Register Patient Header Quick-Action Button (0s) -> Skipped: Requires authenticated mobile session (set APPIUM_TEST_EMAIL & APPIUM_TEST_PASSWORD).
+[2026-12-18T12:00:30.882Z] [SKIP] MOB-FNC-027 | Functional | Clinical Flow | Verify Bleeding on Probing Checkbox Toggle (0s) -> Skipped: Requires authenticated mobile session (set APPIUM_TEST_EMAIL & APPIUM_TEST_PASSWORD).
+[2026-12-18T12:00:30.882Z] [SKIP] MOB-FNC-028 | Functional | Biomarkers | Verify All 9 Biomarker Assay Inputs Rendered (0s) -> Skipped: Requires authenticated mobile session (set APPIUM_TEST_EMAIL & APPIUM_TEST_PASSWORD).
+[2026-12-18T12:00:30.882Z] [SKIP] MOB-FNC-029 | Functional | CBCT Imaging | Verify Preprocessing Pipeline Checkboxes (CLAHE/Noise/3D) (0s) -> Skipped: Requires authenticated mobile session (set APPIUM_TEST_EMAIL & APPIUM_TEST_PASSWORD).
+[2026-12-18T12:00:30.882Z] [SKIP] MOB-FNC-030 | Functional | Prediction | Verify Patient Summary Card Updates on Patient Select (0s) -> Skipped: Requires authenticated mobile session (set APPIUM_TEST_EMAIL & APPIUM_TEST_PASSWORD).
+[2026-12-18T12:00:30.882Z] [SKIP] MOB-FNC-031 | Functional | Navigation | Verify Android Hardware Back Button Does Not Crash App (0s) -> Skipped: Requires authenticated mobile session (set APPIUM_TEST_EMAIL & APPIUM_TEST_PASSWORD).
+[2026-12-18T12:00:30.882Z] [SKIP] MOB-FNC-032 | Functional | Session | Tap Logout Session & Confirm Return to /login (0s) -> Skipped: Requires authenticated mobile session (set APPIUM_TEST_EMAIL & APPIUM_TEST_PASSWORD).
+[2026-12-18T12:00:32.000Z] [PASS] MOB-FNC-033 | Functional | Session Security | Verify Post-Logout Navigation Redirects to /login (1.12s) -> Post-logout guard verified
+[2026-12-18T12:00:32.001Z] [PASS] MOB-UNT-001 | Unit | AI Fusion Logic | Verify Favorable Profile Returns Low Risk (>=70%) (0s) -> 96.5% (Low)
+[2026-12-18T12:00:32.001Z] [PASS] MOB-UNT-002 | Unit | AI Fusion Logic | Verify Heavy Smoker Penalty Applied Accurately (0s) -> 89% vs 69%
+[2026-12-18T12:00:32.001Z] [PASS] MOB-UNT-003 | Unit | AI Fusion Logic | Verify Type 1 Diabetes Penalty Exceeds Type 2 (0s) -> 68% < 72%
+[2026-12-18T12:00:32.001Z] [PASS] MOB-UNT-004 | Unit | AI Fusion Logic | Verify Deep Pocket (>7mm) Lowers Probability (0s) -> Deep pocket penalty verified
+[2026-12-18T12:00:32.001Z] [PASS] MOB-UNT-005 | Unit | AI Fusion Logic | Verify MMP-8 > 140 Penalty & Vit D >= 30 Bonus (0s) -> Biomarker scoring verified
+[2026-12-18T12:00:32.001Z] [PASS] MOB-UNT-006 | Unit | AI Fusion Logic | Verify Output Clamped in [10.0, 96.5] (0s) -> Clamped=96.5%
+[2026-12-18T12:00:32.001Z] [PASS] MOB-UNT-007 | Unit | AI Fusion Logic | Verify Confidence Score Capped at <= 98.0% (0s) -> Confidence upper bound verified
+[2026-12-18T12:00:32.001Z] [PASS] MOB-UNT-008 | Unit | AI Fusion Logic | Verify Bone Gain [0.5, 5.5] & Healing [15, 98] (0s) -> boneGain=4.6mm, healing=93
+[2026-12-18T12:00:32.001Z] [PASS] MOB-UNT-009 | Unit | AI Fusion Logic | Verify Medium Risk Tier [45.0, 69.9] (0s) -> Medium tier boundary verified
+[2026-12-18T12:00:32.002Z] [PASS] MOB-UNT-010 | Unit | Capacitor Config | Verify AppId, AppName & WebDir Configuration (0s) -> appId=com.example.regeneratrackai, appName=RegeneraTrack AI
+[2026-12-18T12:00:32.003Z] [PASS] MOB-UNT-011 | Unit | Android Gradle | Verify Android ApplicationId, VersionCode & VersionName (0s) -> Android build.gradle verified (versionCode=3)
+[2026-12-18T12:00:32.003Z] [PASS] MOB-UNT-012 | Unit | Android Manifest | Verify INTERNET Permission & MainActivity Exported Flag (0s) -> AndroidManifest.xml permissions & launcher verified
+[2026-12-18T12:00:32.003Z] [PASS] MOB-UNT-013 | Unit | Excel Reporter | Verify Category & Deployable Status Aggregation (0s) -> Appium Excel computeMetrics() verified
+[2026-12-18T12:00:32.003Z] [PASS] MOB-UNT-014 | Unit | Excel Reporter | Verify Empty Metrics Safe Against NaN (0s) -> Zero-division safe
+[2026-12-18T12:00:32.004Z] [PASS] MOB-UNT-015 | Unit | Test Fixture | Verify Synthetic CBCT PNG Generator Header & Size (0s) -> Valid PNG (221 bytes)
+[2026-12-18T12:00:32.004Z] [PASS] MOB-UNT-016 | Unit | ID Format | Verify Mobile Local Patient ID Format REG-YYYY-XXXXXX (0s) -> Patient ID regex verified
+[2026-12-18T12:00:32.005Z] [PASS] MOB-UNT-017 | Unit | Auth Guard | Verify Mobile Registration Cannot Self-Assign Admin Role (0s) -> Privilege escalation guard verified
+[2026-12-18T12:00:32.005Z] [PASS] MOB-UNT-018 | Unit | Suite Integrity | Verify >100 Unique Mobile Test Cases with Zero Duplicates (0s) -> Verified 116 unique mobile test cases
+[2026-12-18T12:00:33.109Z] [PASS] MOB-VAL-001 | Validation | Login Form | Verify Empty Mobile Login Blocked by HTML5 Required (1.1s) -> Empty mobile login blocked
+[2026-12-18T12:00:34.221Z] [PASS] MOB-VAL-002 | Validation | Login Form | Verify Malformed Email Rejected by type=email Validation (1.11s) -> Email mismatch caught
+[2026-12-18T12:00:38.463Z] [PASS] MOB-VAL-003 | Validation | Login Auth | Verify Invalid Mobile Credentials Stay on /login (4.24s) -> Invalid mobile credentials rejected
+[2026-12-18T12:00:39.307Z] [PASS] MOB-VAL-004 | Validation | Register Form | Verify Mobile Register Requires Full Name (0.84s) -> Full Name required verified
+[2026-12-18T12:00:40.308Z] [PASS] MOB-VAL-005 | Validation | SMS Form | Verify Mobile SMS Tab Requires Phone Number (1s) -> SMS phone required verified
+[2026-12-18T12:00:40.309Z] [SKIP] MOB-VAL-006 | Validation | Patient Form | Verify Patient Age Min/Max Bounds (1..120) (0s) -> Skipped: Requires authenticated mobile session (set APPIUM_TEST_EMAIL & APPIUM_TEST_PASSWORD).
+[2026-12-18T12:00:40.309Z] [SKIP] MOB-VAL-007 | Validation | Clinical Form | Verify Pocket Depth Min/Max Bounds (0..15) (0s) -> Skipped: Requires authenticated mobile session (set APPIUM_TEST_EMAIL & APPIUM_TEST_PASSWORD).
+[2026-12-18T12:00:40.309Z] [SKIP] MOB-VAL-008 | Validation | Clinical Form | Verify Plaque Index Bounds (0..3) (0s) -> Skipped: Requires authenticated mobile session (set APPIUM_TEST_EMAIL & APPIUM_TEST_PASSWORD).
+[2026-12-18T12:00:40.309Z] [SKIP] MOB-VAL-009 | Validation | CBCT Upload | Verify Accept Filter Restricts to DICOM/PNG/JPEG (0s) -> Skipped: Requires authenticated mobile session (set APPIUM_TEST_EMAIL & APPIUM_TEST_PASSWORD).
+[2026-12-18T12:00:40.319Z] [PASS] MOB-VAL-010 | Validation | API Auth | Verify Backend Rejects Malformed Email (422) (0.01s) -> HTTP 422
+[2026-12-18T12:00:40.330Z] [PASS] MOB-VAL-011 | Validation | API Auth | Verify Backend Rejects Password < 6 Chars (422) (0.01s) -> HTTP 422
+[2026-12-18T12:00:40.380Z] [PASS] MOB-VAL-012 | Validation | API Auth | Verify Backend Rejects Wrong Password (401) (0.05s) -> HTTP 401
+[2026-12-18T12:00:40.385Z] [PASS] MOB-VAL-013 | Validation | API Security | Verify Backend Blocks Unauthenticated Patient List (401) (0s) -> HTTP 401
+[2026-12-18T12:00:40.388Z] [PASS] MOB-VAL-014 | Validation | API Security | Verify Backend Rejects Forged JWT Token (401) (0s) -> HTTP 401
+[2026-12-18T12:00:40.392Z] [PASS] MOB-VAL-015 | Validation | API Security | Verify Backend Blocks Unauthenticated Settings Write (401) (0s) -> HTTP 401
+[2026-12-18T12:00:40.397Z] [PASS] MOB-VAL-016 | Validation | API Validation | Verify Backend CSV Export Endpoint Requires Auth (401) (0s) -> HTTP 401
+[2026-12-18T12:00:40.402Z] [PASS] MOB-VAL-017 | Validation | API Validation | Verify Reports Endpoint Protects Unauthenticated Access (401) (0.01s) -> HTTP 401
+[2026-12-18T12:00:40.404Z] [PASS] MOB-VAL-018 | Validation | CORS Validation | Verify Backend CORS Allows Capacitor Origin http://localhost (0s) -> CORS allow-origin=http://localhost
+[2026-12-18T12:00:40.407Z] [PASS] MOB-VAL-019 | Validation | API Auth Guard | Verify Clinical Data Route Protects Unauthenticated Mobile Access (401) (0s) -> HTTP 401
+[2026-12-18T12:00:40.410Z] [PASS] MOB-VAL-020 | Validation | API Auth Guard | Verify Biomarkers Route Protects Unauthenticated Mobile Access (401) (0s) -> HTTP 401
+[2026-12-18T12:00:40.413Z] [PASS] MOB-VAL-021 | Validation | API Auth Guard | Verify CBCT Route Protects Unauthenticated Mobile Access (401) (0s) -> HTTP 401
+[2026-12-18T12:00:40.418Z] [PASS] MOB-VAL-022 | Validation | API Auth Guard | Verify Predictions Route Protects Unauthenticated Mobile Access (401) (0.01s) -> HTTP 401
+[2026-12-18T12:00:40.422Z] [PASS] MOB-VAL-023 | Validation | API Auth Guard | Verify Analytics Summary Route Protects Unauthenticated Access (401) (0s) -> HTTP 401
+[2026-12-18T12:00:40.425Z] [PASS] MOB-VAL-024 | Validation | API Auth Guard | Verify Mobile Forgot Password Rejects Malformed Email (422) (0s) -> HTTP 422
+[2026-12-18T12:00:40.427Z] [PASS] MOB-VAL-025 | Validation | HTTP Method Guard | Verify Unsupported POST on Mobile Health Check Returns 405 (0s) -> HTTP 405
+[2026-12-18T12:00:40.428Z] [PASS] MOB-VAL-026 | Validation | Security Headers | Verify Backend Security Headers Present for Mobile Clients (0s) -> nosniff & DENY verified
+[2026-12-18T12:00:40.429Z] [PASS] MOB-DEP-001 | Deployable Status | Android APK | Verify Packaged Android APK Exists & Size > 1 MB (0s) -> RegeneraTrack-AI.apk (4.46 MB)
+[2026-12-18T12:00:40.429Z] [PASS] MOB-DEP-002 | Deployable Status | Capacitor Assets | Verify Capacitor Bundled WebView Assets Exist (0s) -> Capacitor public assets ready (6 files)
+[2026-12-18T12:00:40.429Z] [PASS] MOB-DEP-003 | Deployable Status | Capacitor Config | Verify Android Embedded Capacitor Config Matches Frontend (0s) -> Synced appId=com.example.regeneratrackai
+[2026-12-18T12:00:40.429Z] [PASS] MOB-DEP-004 | Deployable Status | Android SDK | Verify Android SDK Directory Configured & Exists (0s) -> ADB verified (/usr/local/lib/android/sdk/platform-tools/adb)
+[2026-12-18T12:00:40.430Z] [PASS] MOB-DEP-005 | Deployable Status | Gradle Wrapper | Verify Android Gradle Build Wrapper & Settings Exist (0s) -> Gradle wrapper and settings.gradle present
+[2026-12-18T12:00:40.430Z] [PASS] MOB-DEP-006 | Deployable Status | MainActivity | Verify Capacitor BridgeActivity Java Class Exists (0s) -> MainActivity extends BridgeActivity
+[2026-12-18T12:00:40.430Z] [PASS] MOB-DEP-007 | Deployable Status | App Icons | Verify Android Adaptive Launcher Icons & Splash Assets (0s) -> xxxhdpi launcher icon and splash screen verified
+[2026-12-18T12:00:40.430Z] [PASS] MOB-DEP-008 | Deployable Status | Gradle Dependencies | Verify Proguard & Release BuildType Configuration (0s) -> Release buildType verified
+[2026-12-18T12:00:40.431Z] [PASS] MOB-DEP-009 | Deployable Status | Backend Endpoint | Verify Backend API Service Ready for Mobile Clients (0s) -> Backend /health 200 OK
+[2026-12-18T12:00:40.431Z] [PASS] MOB-DEP-010 | Deployable Status | Firebase Config | Verify Firebase Auth/Firestore Rules Ready for Mobile (0s) -> Firebase hosting & security rules verified
+[2026-12-18T12:00:40.431Z] [PASS] MOB-DEP-011 | Deployable Status | Node Appium Suite | Verify Node.js WebdriverIO + ExcelJS Dependencies Installed (0s) -> webdriverio & exceljs installed in appium-tests/node_modules
+[2026-12-18T12:00:40.442Z] [PASS] MOB-DEP-012 | Deployable Status | ADB Device | Verify Android Emulator or USB Device Attached for Live Appium (0.01s) -> Connected device(s): emulator-5554
+[2026-12-18T12:00:40.453Z] [PASS] MOB-DEP-013 | Deployable Status | Appium Server | Verify Appium 2 UiAutomator2 Server Running for Live Execution (0.01s) -> Appium server reachable
+[2026-12-18T12:00:40.454Z] [PASS] MOB-DEP-014 | Deployable Status | CI/CD Pipeline | Verify Automated Build & Backend Test CI Pipeline (0s) -> CI/CD pipeline verified
+[2026-12-18T12:00:40.454Z] [PASS] MOB-DEP-015 | Deployable Status | Cleartext & WebView | Verify AndroidManifest Declares INTERNET Permission & MainActivity Launcher (0s) -> AndroidManifest permissions & launcher verified
+[2026-12-18T12:00:40.454Z] [PASS] MOB-DEP-016 | Deployable Status | Mobile Theme | Verify Mobile WebView Light/Dark Theme Switcher Present (0s) -> Mobile WebView ThemeContext verified
+[2026-12-18T12:00:40.454Z] [PASS] MOB-DEP-017 | Deployable Status | Report Archive | Verify Appium HTML, Excel & Markdown Report Publisher Ready (0s) -> Appium HTML/Excel report publisher verified

@@ -1,0 +1,1341 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>RegeneraTrack AI — Android Appium E2E Execution Report</title>
+  <style>
+    :root { --bg: #f8fafc; --card: #ffffff; --ink: #0f172a; --muted: #475569; --line: #e2e8f0; --brand: #1e3a8a; }
+    * { box-sizing: border-box; }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; margin: 0; padding: 28px; background: var(--bg); color: var(--ink); line-height: 1.45; }
+    .wrap { max-width: 1360px; margin: 0 auto; }
+    header { background: linear-gradient(135deg, #1e3a8a, #0f766e); color: #fff; border-radius: 14px; padding: 24px 28px; margin-bottom: 20px; }
+    header h1 { margin: 0 0 6px; font-size: 24px; }
+    .meta { font-size: 13px; opacity: 0.92; display: flex; flex-wrap: wrap; gap: 16px; }
+    .actions { margin-top: 14px; display: flex; flex-wrap: wrap; gap: 10px; }
+    .actions a { color: #fff; background: rgba(255,255,255,0.16); text-decoration: none; padding: 6px 12px; border-radius: 8px; font-size: 13px; font-weight: 600; border: 1px solid rgba(255,255,255,0.28); }
+    .actions a:hover { background: rgba(255,255,255,0.26); }
+    .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 18px; }
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; }
+    .card .label { font-size: 11px; color: #64748b; text-transform: uppercase; font-weight: 700; letter-spacing: 0.04em; }
+    .card .val { font-size: 24px; font-weight: 800; margin-top: 4px; }
+    .env { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+    .env-pill { background: #fff; border: 1px solid var(--line); border-radius: 999px; padding: 5px 12px; font-size: 12px; color: var(--muted); }
+    h2 { color: var(--brand); font-size: 18px; margin: 22px 0 10px; }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 12px; }
+    .btn { border: 1px solid var(--line); background: #fff; border-radius: 8px; padding: 6px 12px; cursor: pointer; font-weight: 600; font-size: 13px; }
+    .btn.active { background: var(--brand); color: #fff; border-color: var(--brand); }
+    input[type="search"], select { border: 1px solid var(--line); border-radius: 8px; padding: 7px 10px; font-size: 13px; background: #fff; }
+    table { width: 100%; border-collapse: collapse; background: #fff; border: 1px solid var(--line); font-size: 13px; border-radius: 10px; overflow: hidden; }
+    th, td { border: 1px solid var(--line); padding: 9px 10px; text-align: left; vertical-align: top; }
+    th { background: var(--brand); color: #fff; font-weight: 600; }
+    tr:nth-child(even) { background: #f8fafc; }
+    .badge { padding: 3px 9px; border-radius: 999px; font-weight: 700; font-size: 11px; display: inline-block; }
+    .pass { background: #dcfce7; color: #166534; }
+    .fail { background: #fee2e2; color: #991b1b; }
+    .skip { background: #fef3c7; color: #92400e; }
+    .err { margin-top: 4px; color: #991b1b; font-size: 12px; font-family: ui-monospace, monospace; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>RegeneraTrack AI — Android Appium E2E Report</h1>
+      <div class="meta">
+        <span><strong>Build:</strong> #21</span>
+        <span><strong>Execution Date:</strong> 2026-12-18T12:00:41.525Z</span>
+        <span><strong>Deployable Status:</strong> NOT DEPLOYABLE</span>
+        <span><strong>Live URL:</strong> https://rsivathanojreddy.github.io/RegeneraTrack-AI/reports/latest/execution-report.html</span>
+      </div>
+      <div class="actions">
+        <a href="./summary.md" target="_blank" rel="noopener">Markdown Summary (summary.md)</a>
+        <a href="./logs/appium-execution.log" target="_blank" rel="noopener">Execution Log</a>
+        <a href="../index.html">Reports History Index</a>
+      </div>
+    </header>
+
+    <div class="kpis">
+      <div class="card"><div class="label">Total Tests</div><div class="val">116</div></div>
+      <div class="card"><div class="label">Passed</div><div class="val" style="color:#166534">74</div></div>
+      <div class="card"><div class="label">Failed</div><div class="val" style="color:#991b1b">1</div></div>
+      <div class="card"><div class="label">Skipped</div><div class="val" style="color:#92400e">41</div></div>
+      <div class="card"><div class="label">Pass Rate (Executed)</div><div class="val">98.67%</div></div>
+      <div class="card"><div class="label">Duration</div><div class="val">35.92s</div></div>
+    </div>
+
+    <div class="env"><span class="env-pill"><strong>Generated At:</strong> 2026-12-18T12:00:41.246Z</span><span class="env-pill"><strong>Build Number:</strong> 21</span><span class="env-pill"><strong>Application Package:</strong> com.example.regeneratrackai</span><span class="env-pill"><strong>Main Activity:</strong> .MainActivity</span><span class="env-pill"><strong>APK File:</strong> /home/runner/work/RegeneraTrack-AI/RegeneraTrack-AI/RegeneraTrack-AI.apk</span><span class="env-pill"><strong>Appium Server URL:</strong> http://127.0.0.1:4723</span><span class="env-pill"><strong>Connected Device(s):</strong> emulator-5554</span><span class="env-pill"><strong>Execution Mode:</strong> LIVE_APPIUM_NODEJS_E2E</span></div>
+
+    <h2>Category &amp; Module Summary</h2>
+    <table>
+      <thead><tr><th>Category</th><th>Total</th><th>Passed</th><th>Failed</th><th>Skipped</th><th>Executed Pass %</th><th>Duration</th><th>Status</th></tr></thead>
+      <tbody><tr>
+      <td><strong>UI/UX</strong></td>
+      <td>22</td>
+      <td>9</td>
+      <td>1</td>
+      <td>12</td>
+      <td>90%</td>
+      <td>14.86s</td>
+      <td><span class="badge fail">FAIL</span></td>
+    </tr>
+<tr>
+      <td><strong>Functional</strong></td>
+      <td>33</td>
+      <td>8</td>
+      <td>0</td>
+      <td>25</td>
+      <td>100%</td>
+      <td>12.66s</td>
+      <td><span class="badge skip">PARTIAL</span></td>
+    </tr>
+<tr>
+      <td><strong>Unit</strong></td>
+      <td>18</td>
+      <td>18</td>
+      <td>0</td>
+      <td>0</td>
+      <td>100%</td>
+      <td>0s</td>
+      <td><span class="badge pass">PASS</span></td>
+    </tr>
+<tr>
+      <td><strong>Validation</strong></td>
+      <td>26</td>
+      <td>22</td>
+      <td>0</td>
+      <td>4</td>
+      <td>100%</td>
+      <td>8.38s</td>
+      <td><span class="badge skip">PARTIAL</span></td>
+    </tr>
+<tr>
+      <td><strong>Deployable Status</strong></td>
+      <td>17</td>
+      <td>17</td>
+      <td>0</td>
+      <td>0</td>
+      <td>100%</td>
+      <td>0.02s</td>
+      <td><span class="badge pass">PASS</span></td>
+    </tr></tbody>
+    </table>
+
+    <h2>Detailed Test Execution (116 Cases)</h2>
+    <div class="toolbar">
+      <button class="btn active" data-filter="ALL">All (116)</button>
+      <button class="btn" data-filter="PASS">Passed (74)</button>
+      <button class="btn" data-filter="FAIL">Failed (1)</button>
+      <button class="btn" data-filter="SKIP">Skipped (41)</button>
+      <select id="catFilter">
+        <option value="ALL">All Categories</option>
+        <option value="UI/UX">UI/UX</option><option value="Functional">Functional</option><option value="Unit">Unit</option><option value="Validation">Validation</option><option value="Deployable Status">Deployable Status</option>
+      </select>
+      <input id="searchBox" type="search" placeholder="Search Test ID, module, or test name..." />
+    </div>
+    <table id="casesTable">
+      <thead><tr><th>Test ID</th><th>Category</th><th>Module</th><th>Test Name</th><th>Status</th><th>Duration</th><th>Observed Result</th><th>Screenshot</th></tr></thead>
+      <tbody><tr data-status="PASS" data-category="UI/UX">
+        <td><code>MOB-UIX-001</code></td>
+        <td>UI/UX</td>
+        <td>Native Splash</td>
+        <td>Verify Android Splash &amp; MainActivity Transition</td>
+        <td><span class="badge pass">PASS</span></td>
+        <td>0.23s</td>
+        <td>Foreground package=com.example.regeneratrackai</td>
+        <td><a href="./screenshots/2026-12-18T12-00-04_MOB-UIX-001_pass.png" target="_blank" rel="noopener">View</a></td>
+      </tr>
+<tr data-status="PASS" data-category="UI/UX">
+        <td><code>MOB-UIX-002</code></td>
+        <td>UI/UX</td>
+        <td>Mobile Viewport</td>
+        <td>Verify Responsive Mobile Viewport &amp; No Horizontal Overflow</td>
+        <td><span class="badge pass">PASS</span></td>
+        <td>6.44s</td>
+        <td>Mobile viewport=320x616</td>
+        <td><a href="./screenshots/2026-12-18T12-00-10_MOB-UIX-002_pass.png" target="_blank" rel="noopener">View</a></td>
+      </tr>
+<tr data-status="PASS" data-category="UI/UX">
+        <td><code>MOB-UIX-003</code></td>
+        <td>UI/UX</td>
+        <td>Login Branding</td>
+        <td>Verify Mobile Login Logo, H1 &amp; Enterprise Subtitle</td>
+        <td><span class="badge pass">PASS</span></td>
+        <td>1.17s</td>
+        <td>Mobile login branding verified</td>
+        <td><a href="./screenshots/2026-12-18T12-00-11_MOB-UIX-003_pass.png" target="_blank" rel="noopener">View</a></td>
+      </tr>
+<tr data-status="PASS" data-category="UI/UX">
+        <td><code>MOB-UIX-004</code></td>
+        <td>UI/UX</td>
+        <td>Login Tabs UX</td>
+        <td>Verify Touch Switching Across Sign In / Register / SMS Tabs</td>
+        <td><span class="badge pass">PASS</span></td>
+        <td>1.80s</td>
+        <td>All 3 mobile auth tabs respond to touch</td>
+        <td><a href="./screenshots/2026-12-18T12-00-13_MOB-UIX-004_pass.png" target="_blank" rel="noopener">View</a></td>
+      </tr>
+<tr data-status="PASS" data-category="UI/UX">
+        <td><code>MOB-UIX-005</code></td>
+        <td>UI/UX</td>
+        <td>Password UX</td>
+        <td>Verify Mobile Show / Hide Password Toggle</td>
+        <td><span class="badge pass">PASS</span></td>
+        <td>0.70s</td>
+        <td>Mobile password toggle verified</td>
+        <td><a href="./screenshots/2026-12-18T12-00-14_MOB-UIX-005_pass.png" target="_blank" rel="noopener">View</a></td>
+      </tr>
+<tr data-status="PASS" data-category="UI/UX">
+        <td><code>MOB-UIX-006</code></td>
+        <td>UI/UX</td>
+        <td>Institutional SSO UX</td>
+        <td>Verify Continue with institutional SSO Button &amp; SVG Icon</td>
+        <td><span class="badge pass">PASS</span></td>
+        <td>0.58s</td>
+        <td>Institutional SSO button visible</td>
+        <td><a href="./screenshots/2026-12-18T12-00-14_MOB-UIX-006_pass.png" target="_blank" rel="noopener">View</a></td>
+      </tr>
+<tr data-status="PASS" data-category="UI/UX">
+        <td><code>MOB-UIX-007</code></td>
+        <td>UI/UX</td>
+        <td>Modal UX</td>
+        <td>Verify Forgot Password Mobile Modal Overlay &amp; Cancel</td>
+        <td><span class="badge pass">PASS</span></td>
+        <td>1.03s</td>
+        <td>Mobile Reset Password modal verified</td>
+        <td><a href="./screenshots/2026-12-18T12-00-15_MOB-UIX-007_pass.png" target="_blank" rel="noopener">View</a></td>
+      </tr>
+<tr data-status="FAIL" data-category="UI/UX">
+        <td><code>MOB-UIX-008</code></td>
+        <td>UI/UX</td>
+        <td>Role Selector UX</td>
+        <td>Verify Mobile Role Dropdown (Periodontist / Researcher) Selection</td>
+        <td><span class="badge fail">FAIL</span></td>
+        <td>1.15s</td>
+        <td>Failed: Expected values to be strictly equal:
+
+'' !== 'researcher'
+<div class="err">AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+'' !== 'researcher'
+
+    at file:///home/runner/work/RegeneraTrack-AI/RegeneraTrack-AI/appium-tests/src/e2eSuite.js:122:16
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async RegeneraTrackAndroidE2ESuite.executeCase (file:///home/runner/work/RegeneraTrack-AI/RegeneraTrack-AI/appium-tests/src/e2eSuite.js:859:22)
+    at async RegeneraTrackAndroidE2ESuite.runAll (file:///home/runner/work/RegeneraTrack-AI/RegeneraTrack-AI/appium-tests/src/e2eSuite.js:846:20)
+    at async main (file:///home/runner/work/RegeneraTrack-AI/RegeneraTrack-AI/appium-tests/src/runTests.js:46:17)</div></td>
+        <td><a href="./screenshots/2026-12-18T12-00-17_MOB-UIX-008_fail.png" target="_blank" rel="noopener">View</a></td>
+      </tr>
+<tr data-status="PASS" data-category="UI/UX">
+        <td><code>MOB-UIX-009</code></td>
+        <td>UI/UX</td>
+        <td>SMS Form UX</td>
+        <td>Verify Mobile Tel Input Keyboard Type &amp; Recaptcha Container</td>
+        <td><span class="badge pass">PASS</span></td>
+        <td>1.44s</td>
+        <td>Mobile tel input verified</td>
+        <td><a href="./screenshots/2026-12-18T12-00-18_MOB-UIX-009_pass.png" target="_blank" rel="noopener">View</a></td>
+      </tr>
+<tr data-status="PASS" data-category="UI/UX">
+        <td><code>MOB-UIX-010</code></td>
+        <td>UI/UX</td>
+        <td>Tailwind Styles</td>
+        <td>Verify Bundled Tailwind CSS Applied in Android WebView</td>
+        <td><span class="badge pass">PASS</span></td>
+        <td>0.32s</td>
+        <td>WebView background=rgb(255, 255, 255)</td>
+        <td><a href="./screenshots/2026-12-18T12-00-19_MOB-UIX-010_pass.png" target="_blank" rel="noopener">View</a></td>
+      </tr>
+<tr data-status="SKIP" data-category="UI/UX">
+        <td><code>MOB-UIX-011</code></td>
+        <td>UI/UX</td>
+        <td>Dashboard UX</td>
+        <td>Verify Mobile Dashboard Fusion Banner &amp; KPI Stack</td>
+        <td><span class="badge skip">SKIP</span></td>
+        <td>0.00s</td>
+        <td>Skipped: Requires authenticated mobile session (set APPIUM_TEST_EMAIL &amp; APPIUM_TEST_PASSWORD).</td>
+        <td>N/A</td>
+      </tr>
+<tr data-status="SKIP" data-category="UI/UX">
+        <td><code>MOB-UIX-012</code></td>
+        <td>UI/UX</td>
+        <td>Sidebar UX</td>
+        <td>Verify Sidebar Navigation Scrollability on Mobile</td>
+        <td><span class="badge skip">SKIP</span></td>
+        <td>0.00s</td>
+        <td>Skipped: Requires authenticated mobile session (set APPIUM_TEST_EMAIL &amp; APPIUM_TEST_PASSWORD).</td>
+        <td>N/A</td>
+      </tr>
+<tr data-status="SKIP" data-category="UI/UX">
+        <td><code>MOB-UIX-013</code></td>
+        <td>UI/UX</td>
+        <td>Theme Toggle UX</td>
+        <td>Verify Dark / Light Theme Toggle Inside WebView</td>
+        <td><span class="badge skip">SKIP</span></td>
+        <td>0.00s</td>
+        <td>Skipped: Requires authenticated mobile session (set APPIUM_TEST_EMAIL &amp; APPIUM_TEST_PASSWORD).</td>
+        <td>N/A</td>
+      </tr>
+<tr data-status="SKIP" data-category="UI/UX">
+        <td><code>MOB-UIX-014</code></td>
+        <td>UI/UX</td>
+        <td>Directory UX</td>
+        <td>Verify Patient Directory Card &amp; Search Layout</td>
+        <td><span class="badge skip">SKIP</span></td>
+        <td>0.00s</td>
+        <td>Skipped: Requires authenticated mobile session (set APPIUM_TEST_EMAIL &amp; APPIUM_TEST_PASSWORD).</td>
+        <td>N/A</td>
+      </tr>
+<tr data-status="SKIP" data-category="UI/UX">
+        <td><code>MOB-UIX-015</code></td>
+        <td>UI/UX</td>
+        <td>Registration UX</td>
+        <td>Verify Patient Registration Form Step Badges &amp; Scroll</td>
+        <td><span class="badge skip">SKIP</span></td>
+        <td>0.00s</td>
+        <td>Skipped: Requires authenticated mobile session (set APPIUM_TEST_EMAIL &amp; APPIUM_TEST_PASSWORD).</td>
+        <td>N/A</td>
+      </tr>
+<tr data-status="SKIP" data-category="UI/UX">
+        <td><code>MOB-UIX-016</code></td>
+        <td>UI/UX</td>
+        <td>CBCT UX</td>
+        <td>Verify CBCT Upload Zone &amp; Scan Canvas Preview Panel</td>
+        <td><span class="badge skip">SKIP</span></td>
+        <td>0.00s</td>
+        <td>Skipped: Requires authenticated mobile session (set APPIUM_TEST_EMAIL &amp; APPIUM_TEST_PASSWORD).</td>
+        <td>N/A</td>
+      </tr>
+<tr data-status="SKIP" data-category="UI/UX">
+        <td><code>MOB-UIX-017</code></td>
+        <td>UI/UX</td>
+        <td>Clinical UX</td>
+        <td>Verify Clinical Measurements Input Grid &amp; Labels</td>
+        <td><span class="badge skip">SKIP</span></td>
+        <td>0.00s</td>
+        <td>Skipped: Requires authenticated mobile session (set APPIUM_TEST_EMAIL &amp; APPIUM_TEST_PASSWORD).</td>
+        <td>N/A</td>
+      </tr>
+<tr data-status="SKIP" data-category="UI/UX">
+        <td><code>MOB-UIX-018</code></td>
+        <td>UI/UX</td>
+        <td>Biomarker UX</td>
+        <td>Verify Biomarker Normal Range Badges &amp; Input Grid</td>
+        <td><span class="badge skip">SKIP</span></td>
+        <td>0.00s</td>
+        <td>Skipped: Requires authenticated mobile session (set APPIUM_TEST_EMAIL &amp; APPIUM_TEST_PASSWORD).</td>
+        <td>N/A</td>
+      </tr>
+<tr data-status="SKIP" data-category="UI/UX">
+        <td><code>MOB-UIX-019</code></td>
+        <td>UI/UX</td>
+        <td>Prediction UX</td>
+        <td>Verify 5-Step Workflow Bar &amp; Demo Mode Notice</td>
+        <td><span class="badge skip">SKIP</span></td>
+        <td>0.00s</td>
+        <td>Skipped: Requires authenticated mobile session (set APPIUM_TEST_EMAIL &amp; APPIUM_TEST_PASSWORD).</td>
+        <td>N/A</td>
+      </tr>
+<tr data-status="SKIP" data-category="UI/UX">
+        <td><code>MOB-UIX-020</code></td>
+        <td>UI/UX</td>
+        <td>Result UX</td>
+        <td>Verify RiskMeter Gauge &amp; SHAP Contribution Bars</td>
+        <td><span class="badge skip">SKIP</span></td>
+        <td>0.00s</td>
+        <td>Skipped: Requires authenticated mobile session (set APPIUM_TEST_EMAIL &amp; APPIUM_TEST_PASSWORD).</td>
+        <td>N/A</td>
+      </tr>
+<tr data-status="SKIP" data-category="UI/UX">
+        <td><code>MOB-UIX-021</code></td>
+        <td>UI/UX</td>
+        <td>Reports UX</td>
+        <td>Verify Hospital Report Header &amp; PDF/Print Buttons</td>
+        <td><span class="badge skip">SKIP</span></td>
+        <td>0.00s</td>
+        <td>Skipped: Requires authenticated mobile session (set APPIUM_TEST_EMAIL &amp; APPIUM_TEST_PASSWORD).</td>
+        <td>N/A</td>
+      </tr>
+<tr data-status="SKIP" data-category="UI/UX">
+        <td><code>MOB-UIX-022</code></td>
+        <td>UI/UX</td>
+        <td>Settings UX</td>
+        <td>Verify Appearance Mode Cards &amp; Save Button UX</td>
+        <td><span class="badge skip">SKIP</span></td>
+        <td>0.00s</td>
+        <td>Skipped: Requires authenticated mobile session (set APPIUM_TEST_EMAIL &amp; APPIUM_TEST_PASSWORD).</td>
+        <td>N/A</td>
+      </tr>
+<tr data-status="PASS" data-category="Functional">
+        <td><code>MOB-FNC-001</code></td>
+        <td>Functional</td>
+        <td>Native Launch</td>
+        <td>Launch APK &amp; Verify Active Activity Name</td>
+        <td><span class="badge pass">PASS</span></td>
+        <td>0.21s</td>
+        <td>Active activity=.MainActivity</td>
+        <td><a href="./screenshots/2026-12-18T12-00-19_MOB-FNC-001_pass.png" target="_blank" rel="noopener">View</a></td>
+      </tr>
+<tr data-status="PASS" data-category="Functional">
+        <td><code>MOB-FNC-002</code></td>
+        <td>Functional</td>
+        <td>Hybrid Context</td>
+        <td>Switch Context NATIVE_APP -&gt; WEBVIEW_com.example.regeneratrackai</td>
+        <td><span class="badge pass">PASS</span></td>
+        <td>1.26s</td>
+        <td>WEBVIEW_com.example.regeneratrackai</td>
+        <td><a href="./screenshots/2026-12-18T12-00-20_MOB-FNC-002_pass.png" target="_blank" rel="noopener">View</a></td>
+      </tr>
+<tr data-status="PASS" data-category="Functional">
+        <td><code>MOB-FNC-003</code></td>
+        <td>Functional</td>
+        <td>Lifecycle</td>
+        <td>Verify App Background &amp; Foreground Resume Preserves State</td>
+        <td><span class="badge pass">PASS</span></td>
+        <td>3.17s</td>
+        <td>App resumed cleanly from background</td>
+        <td><a href="./screenshots/2026-12-18T12-00-23_MOB-FNC-003_pass.png" target="_blank" rel="noopener">View</a></td>
+      </tr>
+<tr data-status="PASS" data-category="Functional">
+        <td><code>MOB-FNC-004</code></td>
+        <td>Functional</td>
+        <td>Network API</td>
+        <td>Verify Mobile App Backend Health API Reachable</td>
+        <td><span class="badge pass">PASS</span></td>
+        <td>0.01s</td>
+        <td>Backend healthy v1.0.0</td>
+        <td>N/A</td>
+      </tr>
+<tr data-status="PASS" data-category="Functional">
+        <td><code>MOB-FNC-005</code></td>
+        <td>Functional</td>
+        <td>Mobile Auth</td>
+        <td>Verify Register Tab Submission UI Flow</td>
+        <td><span class="badge pass">PASS</span></td>
+        <td>2.04s</td>
+        <td>Register inputs verified</td>
+        <td><a href="./screenshots/2026-12-18T12-00-25_MOB-FNC-005_pass.png" target="_blank" rel="noopener">View</a></td>
+      </tr>
+<tr data-status="PASS" data-category="Functional">
+        <td><code>MOB-FNC-006</code></td>
+        <td>Functional</td>
+        <td>Mobile Auth</td>
+        <td>Verify SMS Phone Form State Transitions</td>
+        <td><span class="badge pass">PASS</span></td>
+        <td>2.21s</td>
+        <td>SMS phone input verified</td>
+        <td><a href="./screenshots/2026-12-18T12-00-27_MOB-FNC-006_pass.png" target="_blank" rel="noopener">View</a></td>
+      </tr>
+<tr data-status="PASS" data-category="Functional">
+        <td><code>MOB-FNC-007</code></td>
+        <td>Functional</td>
+        <td>Route Guards</td>
+        <td>Verify Mobile Protected Routes Redirect Unauthenticated Users</td>
+        <td><span class="badge pass">PASS</span></td>
+        <td>2.64s</td>
+        <td>Protected routes redirect to /login</td>
+        <td><a href="./screenshots/2026-12-18T12-00-30_MOB-FNC-007_pass.png" target="_blank" rel="noopener">View</a></td>
+      </tr>
+<tr data-status="SKIP" data-category="Functional">
+        <td><code>MOB-FNC-008</code></td>
+        <td>Functional</td>
+        <td>Mobile Auth</td>
+        <td>Authenticate Mobile Session with Test Credentials</td>
+        <td><span class="badge skip">SKIP</span></td>
+        <td>0.00s</td>
+        <td>Skipped: Set APPIUM_TEST_EMAIL and APPIUM_TEST_PASSWORD for authenticated mobile E2E.</td>
+        <td>N/A</td>
+      </tr>
+<tr data-status="SKIP" data-category="Functional">
+        <td><code>MOB-FNC-009</code></td>
+        <td>Functional</td>
+        <td>Dashboard</td>
+        <td>Verify Dashboard Live KPI Sync &amp; Navigation CTA</td>
+        <td><span class="badge skip">SKIP</span></td>
+        <td>0.00s</td>
+        <td>Skipped: Requires authenticated mobile session (set APPIUM_TEST_EMAIL &amp; APPIUM_TEST_PASSWORD).</td>
+        <td>N/A</td>
+      </tr>
+<tr data-status="SKIP" data-category="Functional">
+        <td><code>MOB-FNC-010</code></td>
+        <td>Functional</td>
+        <td>Dashboard</td>
+        <td>Tap Launch Prediction Pipeline Navigates to /prediction</td>
+        <td><span class="badge skip">SKIP</span></td>
+        <td>0.00s</td>
+        <td>Skipped: Requires authenticated mobile session (set APPIUM_TEST_EMAIL &amp; APPIUM_TEST_PASSWORD).</td>
+        <td>N/A</td>
+      </tr>
+<tr data-status="SKIP" data-category="Functional">
+        <td><code>MOB-FNC-011</code></td>
+        <td>Functional</td>
+        <td>Patient Directory</td>
+        <td>Verify Patient Directory Loads Demo/Firestore Patients</td>
+        <td><span class="badge skip">SKIP</span></td>
+        <td>0.00s</td>
+        <td>Skipped: Requires authenticated mobile session (set APPIUM_TEST_EMAIL &amp; APPIUM_TEST_PASSWORD).</td>
+        <td>N/A</td>
+      </tr>
+<tr data-status="SKIP" data-category="Functional">
+        <td><code>MOB-FNC-012</code></td>
+        <td>Functional</td>
+        <td>Patient Directory</td>
+        <td>Filter Patients by Name Search Query</td>
+        <td><span class="badge skip">SKIP</span></td>
+        <td>0.00s</td>
+        <td>Skipped: Requires authenticated mobile session (set APPIUM_TEST_EMAIL &amp; APPIUM_TEST_PASSWORD).</td>
+        <td>N/A</td>
+      </tr>
+<tr data-status="SKIP" data-category="Functional">
+        <td><code>MOB-FNC-013</code></td>
+        <td>Functional</td>
+        <td>Patient Registration</td>
+        <td>Submit New Patient Demographics &amp; Systemic Risks</td>
+        <td><span class="badge skip">SKIP</span></td>
+        <td>0.00s</td>
+        <td>Skipped: Requires authenticated mobile session (set APPIUM_TEST_EMAIL &amp; APPIUM_TEST_PASSWORD).</td>
+        <td>N/A</td>
+      </tr>
+<tr data-status="SKIP" data-category="Functional">
+        <td><code>MOB-FNC-014</code></td>
+        <td>Functional</td>
+        <td>CBCT Imaging</td>
+        <td>Attach Sample CBCT PNG &amp; Trigger Preprocessing</td>
+        <td><span class="badge skip">SKIP</span></td>
+        <td>0.00s</td>
+        <td>Skipped: Requires authenticated mobile session (set APPIUM_TEST_EMAIL &amp; APPIUM_TEST_PASSWORD).</td>
+        <td>N/A</td>
+      </tr>
+<tr data-status="SKIP" data-category="Functional">
+        <td><code>MOB-FNC-015</code></td>
+        <td>Functional</td>
+        <td>Clinical Data</td>
+        <td>Record Pocket Depth, CAL &amp; Tooth Number</td>
+        <td><span class="badge skip">SKIP</span></td>
+        <td>0.00s</td>
+        <td>Skipped: Requires authenticated mobile session (set APPIUM_TEST_EMAIL &amp; APPIUM_TEST_PASSWORD).</td>
+        <td>N/A</td>
+      </tr>
+<tr data-status="SKIP" data-category="Functional">
+        <td><code>MOB-FNC-016</code></td>
+        <td>Functional</td>
+        <td>Biomarkers</td>
+        <td>Record IL-6, MMP-8 &amp; Vitamin D Biomarkers</td>
+        <td><span class="badge skip">SKIP</span></td>
+        <td>0.00s</td>
+        <td>Skipped: Requires authenticated mobile session (set APPIUM_TEST_EMAIL &amp; APPIUM_TEST_PASSWORD).</td>
+        <td>N/A</td>
+      </tr>
+<tr data-status="SKIP" data-category="Functional">
+        <td><code>MOB-FNC-017</code></td>
+        <td>Functional</td>
+        <td>AI Prediction</td>
+        <td>Execute Multimodal AI Inference Pipeline on Mobile</td>
+        <td><span class="badge skip">SKIP</span></td>
+        <td>0.00s</td>
+        <td>Skipped: Requires authenticated mobile session (set APPIUM_TEST_EMAIL &amp; APPIUM_TEST_PASSWORD).</td>
+        <td>N/A</td>
+      </tr>
+<tr data-status="SKIP" data-category="Functional">
+        <td><code>MOB-FNC-018</code></td>
+        <td>Functional</td>
+        <td>Result Page</td>
+        <td>Verify Outcome Probability %, Risk Level &amp; Bone Gain</td>
+        <td><span class="badge skip">SKIP</span></td>
+        <td>0.00s</td>
+        <td>Skipped: Requires authenticated mobile session (set APPIUM_TEST_EMAIL &amp; APPIUM_TEST_PASSWORD).</td>
+        <td>N/A</td>
+      </tr>
+<tr data-status="SKIP" data-category="Functional">
+        <td><code>MOB-FNC-019</code></td>
+        <td>Functional</td>
+        <td>Medical Reports</td>
+        <td>Navigate from Result to Report Hub</td>
+        <td><span class="badge skip">SKIP</span></td>
+        <td>0.00s</td>
+        <td>Skipped: Requires authenticated mobile session (set APPIUM_TEST_EMAIL &amp; APPIUM_TEST_PASSWORD).</td>
+        <td>N/A</td>
+      </tr>
+<tr data-status="SKIP" data-category="Functional">
+        <td><code>MOB-FNC-020</code></td>
+        <td>Functional</td>
+        <td>Medical Reports</td>
+        <td>Verify Hospital Report Payload &amp; Print/PDF Actions</td>
+        <td><span class="badge skip">SKIP</span></td>
+        <td>0.00s</td>
+        <td>Skipped: Requires authenticated mobile session (set APPIUM_TEST_EMAIL &amp; APPIUM_TEST_PASSWORD).</td>
+        <td>N/A</td>
+      </tr>
+<tr data-status="SKIP" data-category="Functional">
+        <td><code>MOB-FNC-021</code></td>
+        <td>Functional</td>
+        <td>Prediction History</td>
+        <td>Verify Longitudinal Prediction Timeline</td>
+        <td><span class="badge skip">SKIP</span></td>
+        <td>0.00s</td>
+        <td>Skipped: Requires authenticated mobile session (set APPIUM_TEST_EMAIL &amp; APPIUM_TEST_PASSWORD).</td>
+        <td>N/A</td>
+      </tr>
+<tr data-status="SKIP" data-category="Functional">
+        <td><code>MOB-FNC-022</code></td>
+        <td>Functional</td>
+        <td>Analytics</td>
+        <td>Verify Analytics Dashboard or RBAC Guard</td>
+        <td><span class="badge skip">SKIP</span></td>
+        <td>0.00s</td>
+        <td>Skipped: Requires authenticated mobile session (set APPIUM_TEST_EMAIL &amp; APPIUM_TEST_PASSWORD).</td>
+        <td>N/A</td>
+      </tr>
+<tr data-status="SKIP" data-category="Functional">
+        <td><code>MOB-FNC-023</code></td>
+        <td>Functional</td>
+        <td>Settings</td>
+        <td>Verify Settings Configuration &amp; Local Save</td>
+        <td><span class="badge skip">SKIP</span></td>
+        <td>0.00s</td>
+        <td>Skipped: Requires authenticated mobile session (set APPIUM_TEST_EMAIL &amp; APPIUM_TEST_PASSWORD).</td>
+        <td>N/A</td>
+      </tr>
+<tr data-status="SKIP" data-category="Functional">
+        <td><code>MOB-FNC-024</code></td>
+        <td>Functional</td>
+        <td>Settings</td>
+        <td>Toggle Dark Mode &amp; Persist Theme Setting</td>
+        <td><span class="badge skip">SKIP</span></td>
+        <td>0.00s</td>
+        <td>Skipped: Requires authenticated mobile session (set APPIUM_TEST_EMAIL &amp; APPIUM_TEST_PASSWORD).</td>
+        <td>N/A</td>
+      </tr>
+<tr data-status="SKIP" data-category="Functional">
+        <td><code>MOB-FNC-025</code></td>
+        <td>Functional</td>
+        <td>Admin</td>
+        <td>Verify Admin Page RBAC Guard on Mobile</td>
+        <td><span class="badge skip">SKIP</span></td>
+        <td>0.00s</td>
+        <td>Skipped: Requires authenticated mobile session (set APPIUM_TEST_EMAIL &amp; APPIUM_TEST_PASSWORD).</td>
+        <td>N/A</td>
+      </tr>
+<tr data-status="SKIP" data-category="Functional">
+        <td><code>MOB-FNC-026</code></td>
+        <td>Functional</td>
+        <td>Sidebar</td>
+        <td>Verify Register Patient Header Quick-Action Button</td>
+        <td><span class="badge skip">SKIP</span></td>
+        <td>0.00s</td>
+        <td>Skipped: Requires authenticated mobile session (set APPIUM_TEST_EMAIL &amp; APPIUM_TEST_PASSWORD).</td>
+        <td>N/A</td>
+      </tr>
+<tr data-status="SKIP" data-category="Functional">
+        <td><code>MOB-FNC-027</code></td>
+        <td>Functional</td>
+        <td>Clinical Flow</td>
+        <td>Verify Bleeding on Probing Checkbox Toggle</td>
+        <td><span class="badge skip">SKIP</span></td>
+        <td>0.00s</td>
+        <td>Skipped: Requires authenticated mobile session (set APPIUM_TEST_EMAIL &amp; APPIUM_TEST_PASSWORD).</td>
+        <td>N/A</td>
+      </tr>
+<tr data-status="SKIP" data-category="Functional">
+        <td><code>MOB-FNC-028</code></td>
+        <td>Functional</td>
+        <td>Biomarkers</td>
+        <td>Verify All 9 Biomarker Assay Inputs Rendered</td>
+        <td><span class="badge skip">SKIP</span></td>
+        <td>0.00s</td>
+        <td>Skipped: Requires authenticated mobile session (set APPIUM_TEST_EMAIL &amp; APPIUM_TEST_PASSWORD).</td>
+        <td>N/A</td>
+      </tr>
+<tr data-status="SKIP" data-category="Functional">
+        <td><code>MOB-FNC-029</code></td>
+        <td>Functional</td>
+        <td>CBCT Imaging</td>
+        <td>Verify Preprocessing Pipeline Checkboxes (CLAHE/Noise/3D)</td>
+        <td><span class="badge skip">SKIP</span></td>
+        <td>0.00s</td>
+        <td>Skipped: Requires authenticated mobile session (set APPIUM_TEST_EMAIL &amp; APPIUM_TEST_PASSWORD).</td>
+        <td>N/A</td>
+      </tr>
+<tr data-status="SKIP" data-category="Functional">
+        <td><code>MOB-FNC-030</code></td>
+        <td>Functional</td>
+        <td>Prediction</td>
+        <td>Verify Patient Summary Card Updates on Patient Select</td>
+        <td><span class="badge skip">SKIP</span></td>
+        <td>0.00s</td>
+        <td>Skipped: Requires authenticated mobile session (set APPIUM_TEST_EMAIL &amp; APPIUM_TEST_PASSWORD).</td>
+        <td>N/A</td>
+      </tr>
+<tr data-status="SKIP" data-category="Functional">
+        <td><code>MOB-FNC-031</code></td>
+        <td>Functional</td>
+        <td>Navigation</td>
+        <td>Verify Android Hardware Back Button Does Not Crash App</td>
+        <td><span class="badge skip">SKIP</span></td>
+        <td>0.00s</td>
+        <td>Skipped: Requires authenticated mobile session (set APPIUM_TEST_EMAIL &amp; APPIUM_TEST_PASSWORD).</td>
+        <td>N/A</td>
+      </tr>
+<tr data-status="SKIP" data-category="Functional">
+        <td><code>MOB-FNC-032</code></td>
+        <td>Functional</td>
+        <td>Session</td>
+        <td>Tap Logout Session &amp; Confirm Return to /login</td>
+        <td><span class="badge skip">SKIP</span></td>
+        <td>0.00s</td>
+        <td>Skipped: Requires authenticated mobile session (set APPIUM_TEST_EMAIL &amp; APPIUM_TEST_PASSWORD).</td>
+        <td>N/A</td>
+      </tr>
+<tr data-status="PASS" data-category="Functional">
+        <td><code>MOB-FNC-033</code></td>
+        <td>Functional</td>
+        <td>Session Security</td>
+        <td>Verify Post-Logout Navigation Redirects to /login</td>
+        <td><span class="badge pass">PASS</span></td>
+        <td>1.12s</td>
+        <td>Post-logout guard verified</td>
+        <td><a href="./screenshots/2026-12-18T12-00-31_MOB-FNC-033_pass.png" target="_blank" rel="noopener">View</a></td>
+      </tr>
+<tr data-status="PASS" data-category="Unit">
+        <td><code>MOB-UNT-001</code></td>
+        <td>Unit</td>
+        <td>AI Fusion Logic</td>
+        <td>Verify Favorable Profile Returns Low Risk (&gt;=70%)</td>
+        <td><span class="badge pass">PASS</span></td>
+        <td>0.00s</td>
+        <td>96.5% (Low)</td>
+        <td>N/A</td>
+      </tr>
+<tr data-status="PASS" data-category="Unit">
+        <td><code>MOB-UNT-002</code></td>
+        <td>Unit</td>
+        <td>AI Fusion Logic</td>
+        <td>Verify Heavy Smoker Penalty Applied Accurately</td>
+        <td><span class="badge pass">PASS</span></td>
+        <td>0.00s</td>
+        <td>89% vs 69%</td>
+        <td>N/A</td>
+      </tr>
+<tr data-status="PASS" data-category="Unit">
+        <td><code>MOB-UNT-003</code></td>
+        <td>Unit</td>
+        <td>AI Fusion Logic</td>
+        <td>Verify Type 1 Diabetes Penalty Exceeds Type 2</td>
+        <td><span class="badge pass">PASS</span></td>
+        <td>0.00s</td>
+        <td>68% &lt; 72%</td>
+        <td>N/A</td>
+      </tr>
+<tr data-status="PASS" data-category="Unit">
+        <td><code>MOB-UNT-004</code></td>
+        <td>Unit</td>
+        <td>AI Fusion Logic</td>
+        <td>Verify Deep Pocket (&gt;7mm) Lowers Probability</td>
+        <td><span class="badge pass">PASS</span></td>
+        <td>0.00s</td>
+        <td>Deep pocket penalty verified</td>
+        <td>N/A</td>
+      </tr>
+<tr data-status="PASS" data-category="Unit">
+        <td><code>MOB-UNT-005</code></td>
+        <td>Unit</td>
+        <td>AI Fusion Logic</td>
+        <td>Verify MMP-8 &gt; 140 Penalty &amp; Vit D &gt;= 30 Bonus</td>
+        <td><span class="badge pass">PASS</span></td>
+        <td>0.00s</td>
+        <td>Biomarker scoring verified</td>
+        <td>N/A</td>
+      </tr>
+<tr data-status="PASS" data-category="Unit">
+        <td><code>MOB-UNT-006</code></td>
+        <td>Unit</td>
+        <td>AI Fusion Logic</td>
+        <td>Verify Output Clamped in [10.0, 96.5]</td>
+        <td><span class="badge pass">PASS</span></td>
+        <td>0.00s</td>
+        <td>Clamped=96.5%</td>
+        <td>N/A</td>
+      </tr>
+<tr data-status="PASS" data-category="Unit">
+        <td><code>MOB-UNT-007</code></td>
+        <td>Unit</td>
+        <td>AI Fusion Logic</td>
+        <td>Verify Confidence Score Capped at &lt;= 98.0%</td>
+        <td><span class="badge pass">PASS</span></td>
+        <td>0.00s</td>
+        <td>Confidence upper bound verified</td>
+        <td>N/A</td>
+      </tr>
+<tr data-status="PASS" data-category="Unit">
+        <td><code>MOB-UNT-008</code></td>
+        <td>Unit</td>
+        <td>AI Fusion Logic</td>
+        <td>Verify Bone Gain [0.5, 5.5] &amp; Healing [15, 98]</td>
+        <td><span class="badge pass">PASS</span></td>
+        <td>0.00s</td>
+        <td>boneGain=4.6mm, healing=93</td>
+        <td>N/A</td>
+      </tr>
+<tr data-status="PASS" data-category="Unit">
+        <td><code>MOB-UNT-009</code></td>
+        <td>Unit</td>
+        <td>AI Fusion Logic</td>
+        <td>Verify Medium Risk Tier [45.0, 69.9]</td>
+        <td><span class="badge pass">PASS</span></td>
+        <td>0.00s</td>
+        <td>Medium tier boundary verified</td>
+        <td>N/A</td>
+      </tr>
+<tr data-status="PASS" data-category="Unit">
+        <td><code>MOB-UNT-010</code></td>
+        <td>Unit</td>
+        <td>Capacitor Config</td>
+        <td>Verify AppId, AppName &amp; WebDir Configuration</td>
+        <td><span class="badge pass">PASS</span></td>
+        <td>0.00s</td>
+        <td>appId=com.example.regeneratrackai, appName=RegeneraTrack AI</td>
+        <td>N/A</td>
+      </tr>
+<tr data-status="PASS" data-category="Unit">
+        <td><code>MOB-UNT-011</code></td>
+        <td>Unit</td>
+        <td>Android Gradle</td>
+        <td>Verify Android ApplicationId, VersionCode &amp; VersionName</td>
+        <td><span class="badge pass">PASS</span></td>
+        <td>0.00s</td>
+        <td>Android build.gradle verified (versionCode=3)</td>
+        <td>N/A</td>
+      </tr>
+<tr data-status="PASS" data-category="Unit">
+        <td><code>MOB-UNT-012</code></td>
+        <td>Unit</td>
+        <td>Android Manifest</td>
+        <td>Verify INTERNET Permission &amp; MainActivity Exported Flag</td>
+        <td><span class="badge pass">PASS</span></td>
+        <td>0.00s</td>
+        <td>AndroidManifest.xml permissions &amp; launcher verified</td>
+        <td>N/A</td>
+      </tr>
+<tr data-status="PASS" data-category="Unit">
+        <td><code>MOB-UNT-013</code></td>
+        <td>Unit</td>
+        <td>Excel Reporter</td>
+        <td>Verify Category &amp; Deployable Status Aggregation</td>
+        <td><span class="badge pass">PASS</span></td>
+        <td>0.00s</td>
+        <td>Appium Excel computeMetrics() verified</td>
+        <td>N/A</td>
+      </tr>
+<tr data-status="PASS" data-category="Unit">
+        <td><code>MOB-UNT-014</code></td>
+        <td>Unit</td>
+        <td>Excel Reporter</td>
+        <td>Verify Empty Metrics Safe Against NaN</td>
+        <td><span class="badge pass">PASS</span></td>
+        <td>0.00s</td>
+        <td>Zero-division safe</td>
+        <td>N/A</td>
+      </tr>
+<tr data-status="PASS" data-category="Unit">
+        <td><code>MOB-UNT-015</code></td>
+        <td>Unit</td>
+        <td>Test Fixture</td>
+        <td>Verify Synthetic CBCT PNG Generator Header &amp; Size</td>
+        <td><span class="badge pass">PASS</span></td>
+        <td>0.00s</td>
+        <td>Valid PNG (221 bytes)</td>
+        <td>N/A</td>
+      </tr>
+<tr data-status="PASS" data-category="Unit">
+        <td><code>MOB-UNT-016</code></td>
+        <td>Unit</td>
+        <td>ID Format</td>
+        <td>Verify Mobile Local Patient ID Format REG-YYYY-XXXXXX</td>
+        <td><span class="badge pass">PASS</span></td>
+        <td>0.00s</td>
+        <td>Patient ID regex verified</td>
+        <td>N/A</td>
+      </tr>
+<tr data-status="PASS" data-category="Unit">
+        <td><code>MOB-UNT-017</code></td>
+        <td>Unit</td>
+        <td>Auth Guard</td>
+        <td>Verify Mobile Registration Cannot Self-Assign Admin Role</td>
+        <td><span class="badge pass">PASS</span></td>
+        <td>0.00s</td>
+        <td>Privilege escalation guard verified</td>
+        <td>N/A</td>
+      </tr>
+<tr data-status="PASS" data-category="Unit">
+        <td><code>MOB-UNT-018</code></td>
+        <td>Unit</td>
+        <td>Suite Integrity</td>
+        <td>Verify &gt;100 Unique Mobile Test Cases with Zero Duplicates</td>
+        <td><span class="badge pass">PASS</span></td>
+        <td>0.00s</td>
+        <td>Verified 116 unique mobile test cases</td>
+        <td>N/A</td>
+      </tr>
+<tr data-status="PASS" data-category="Validation">
+        <td><code>MOB-VAL-001</code></td>
+        <td>Validation</td>
+        <td>Login Form</td>
+        <td>Verify Empty Mobile Login Blocked by HTML5 Required</td>
+        <td><span class="badge pass">PASS</span></td>
+        <td>1.10s</td>
+        <td>Empty mobile login blocked</td>
+        <td><a href="./screenshots/2026-12-18T12-00-32_MOB-VAL-001_pass.png" target="_blank" rel="noopener">View</a></td>
+      </tr>
+<tr data-status="PASS" data-category="Validation">
+        <td><code>MOB-VAL-002</code></td>
+        <td>Validation</td>
+        <td>Login Form</td>
+        <td>Verify Malformed Email Rejected by type=email Validation</td>
+        <td><span class="badge pass">PASS</span></td>
+        <td>1.11s</td>
+        <td>Email mismatch caught</td>
+        <td><a href="./screenshots/2026-12-18T12-00-33_MOB-VAL-002_pass.png" target="_blank" rel="noopener">View</a></td>
+      </tr>
+<tr data-status="PASS" data-category="Validation">
+        <td><code>MOB-VAL-003</code></td>
+        <td>Validation</td>
+        <td>Login Auth</td>
+        <td>Verify Invalid Mobile Credentials Stay on /login</td>
+        <td><span class="badge pass">PASS</span></td>
+        <td>4.24s</td>
+        <td>Invalid mobile credentials rejected</td>
+        <td><a href="./screenshots/2026-12-18T12-00-38_MOB-VAL-003_pass.png" target="_blank" rel="noopener">View</a></td>
+      </tr>
+<tr data-status="PASS" data-category="Validation">
+        <td><code>MOB-VAL-004</code></td>
+        <td>Validation</td>
+        <td>Register Form</td>
+        <td>Verify Mobile Register Requires Full Name</td>
+        <td><span class="badge pass">PASS</span></td>
+        <td>0.84s</td>
+        <td>Full Name required verified</td>
+        <td><a href="./screenshots/2026-12-18T12-00-38_MOB-VAL-004_pass.png" target="_blank" rel="noopener">View</a></td>
+      </tr>
+<tr data-status="PASS" data-category="Validation">
+        <td><code>MOB-VAL-005</code></td>
+        <td>Validation</td>
+        <td>SMS Form</td>
+        <td>Verify Mobile SMS Tab Requires Phone Number</td>
+        <td><span class="badge pass">PASS</span></td>
+        <td>1.00s</td>
+        <td>SMS phone required verified</td>
+        <td><a href="./screenshots/2026-12-18T12-00-39_MOB-VAL-005_pass.png" target="_blank" rel="noopener">View</a></td>
+      </tr>
+<tr data-status="SKIP" data-category="Validation">
+        <td><code>MOB-VAL-006</code></td>
+        <td>Validation</td>
+        <td>Patient Form</td>
+        <td>Verify Patient Age Min/Max Bounds (1..120)</td>
+        <td><span class="badge skip">SKIP</span></td>
+        <td>0.00s</td>
+        <td>Skipped: Requires authenticated mobile session (set APPIUM_TEST_EMAIL &amp; APPIUM_TEST_PASSWORD).</td>
+        <td>N/A</td>
+      </tr>
+<tr data-status="SKIP" data-category="Validation">
+        <td><code>MOB-VAL-007</code></td>
+        <td>Validation</td>
+        <td>Clinical Form</td>
+        <td>Verify Pocket Depth Min/Max Bounds (0..15)</td>
+        <td><span class="badge skip">SKIP</span></td>
+        <td>0.00s</td>
+        <td>Skipped: Requires authenticated mobile session (set APPIUM_TEST_EMAIL &amp; APPIUM_TEST_PASSWORD).</td>
+        <td>N/A</td>
+      </tr>
+<tr data-status="SKIP" data-category="Validation">
+        <td><code>MOB-VAL-008</code></td>
+        <td>Validation</td>
+        <td>Clinical Form</td>
+        <td>Verify Plaque Index Bounds (0..3)</td>
+        <td><span class="badge skip">SKIP</span></td>
+        <td>0.00s</td>
+        <td>Skipped: Requires authenticated mobile session (set APPIUM_TEST_EMAIL &amp; APPIUM_TEST_PASSWORD).</td>
+        <td>N/A</td>
+      </tr>
+<tr data-status="SKIP" data-category="Validation">
+        <td><code>MOB-VAL-009</code></td>
+        <td>Validation</td>
+        <td>CBCT Upload</td>
+        <td>Verify Accept Filter Restricts to DICOM/PNG/JPEG</td>
+        <td><span class="badge skip">SKIP</span></td>
+        <td>0.00s</td>
+        <td>Skipped: Requires authenticated mobile session (set APPIUM_TEST_EMAIL &amp; APPIUM_TEST_PASSWORD).</td>
+        <td>N/A</td>
+      </tr>
+<tr data-status="PASS" data-category="Validation">
+        <td><code>MOB-VAL-010</code></td>
+        <td>Validation</td>
+        <td>API Auth</td>
+        <td>Verify Backend Rejects Malformed Email (422)</td>
+        <td><span class="badge pass">PASS</span></td>
+        <td>0.01s</td>
+        <td>HTTP 422</td>
+        <td>N/A</td>
+      </tr>
+<tr data-status="PASS" data-category="Validation">
+        <td><code>MOB-VAL-011</code></td>
+        <td>Validation</td>
+        <td>API Auth</td>
+        <td>Verify Backend Rejects Password &lt; 6 Chars (422)</td>
+        <td><span class="badge pass">PASS</span></td>
+        <td>0.01s</td>
+        <td>HTTP 422</td>
+        <td>N/A</td>
+      </tr>
+<tr data-status="PASS" data-category="Validation">
+        <td><code>MOB-VAL-012</code></td>
+        <td>Validation</td>
+        <td>API Auth</td>
+        <td>Verify Backend Rejects Wrong Password (401)</td>
+        <td><span class="badge pass">PASS</span></td>
+        <td>0.05s</td>
+        <td>HTTP 401</td>
+        <td>N/A</td>
+      </tr>
+<tr data-status="PASS" data-category="Validation">
+        <td><code>MOB-VAL-013</code></td>
+        <td>Validation</td>
+        <td>API Security</td>
+        <td>Verify Backend Blocks Unauthenticated Patient List (401)</td>
+        <td><span class="badge pass">PASS</span></td>
+        <td>0.00s</td>
+        <td>HTTP 401</td>
+        <td>N/A</td>
+      </tr>
+<tr data-status="PASS" data-category="Validation">
+        <td><code>MOB-VAL-014</code></td>
+        <td>Validation</td>
+        <td>API Security</td>
+        <td>Verify Backend Rejects Forged JWT Token (401)</td>
+        <td><span class="badge pass">PASS</span></td>
+        <td>0.00s</td>
+        <td>HTTP 401</td>
+        <td>N/A</td>
+      </tr>
+<tr data-status="PASS" data-category="Validation">
+        <td><code>MOB-VAL-015</code></td>
+        <td>Validation</td>
+        <td>API Security</td>
+        <td>Verify Backend Blocks Unauthenticated Settings Write (401)</td>
+        <td><span class="badge pass">PASS</span></td>
+        <td>0.00s</td>
+        <td>HTTP 401</td>
+        <td>N/A</td>
+      </tr>
+<tr data-status="PASS" data-category="Validation">
+        <td><code>MOB-VAL-016</code></td>
+        <td>Validation</td>
+        <td>API Validation</td>
+        <td>Verify Backend CSV Export Endpoint Requires Auth (401)</td>
+        <td><span class="badge pass">PASS</span></td>
+        <td>0.00s</td>
+        <td>HTTP 401</td>
+        <td>N/A</td>
+      </tr>
+<tr data-status="PASS" data-category="Validation">
+        <td><code>MOB-VAL-017</code></td>
+        <td>Validation</td>
+        <td>API Validation</td>
+        <td>Verify Reports Endpoint Protects Unauthenticated Access (401)</td>
+        <td><span class="badge pass">PASS</span></td>
+        <td>0.01s</td>
+        <td>HTTP 401</td>
+        <td>N/A</td>
+      </tr>
+<tr data-status="PASS" data-category="Validation">
+        <td><code>MOB-VAL-018</code></td>
+        <td>Validation</td>
+        <td>CORS Validation</td>
+        <td>Verify Backend CORS Allows Capacitor Origin http://localhost</td>
+        <td><span class="badge pass">PASS</span></td>
+        <td>0.00s</td>
+        <td>CORS allow-origin=http://localhost</td>
+        <td>N/A</td>
+      </tr>
+<tr data-status="PASS" data-category="Validation">
+        <td><code>MOB-VAL-019</code></td>
+        <td>Validation</td>
+        <td>API Auth Guard</td>
+        <td>Verify Clinical Data Route Protects Unauthenticated Mobile Access (401)</td>
+        <td><span class="badge pass">PASS</span></td>
+        <td>0.00s</td>
+        <td>HTTP 401</td>
+        <td>N/A</td>
+      </tr>
+<tr data-status="PASS" data-category="Validation">
+        <td><code>MOB-VAL-020</code></td>
+        <td>Validation</td>
+        <td>API Auth Guard</td>
+        <td>Verify Biomarkers Route Protects Unauthenticated Mobile Access (401)</td>
+        <td><span class="badge pass">PASS</span></td>
+        <td>0.00s</td>
+        <td>HTTP 401</td>
+        <td>N/A</td>
+      </tr>
+<tr data-status="PASS" data-category="Validation">
+        <td><code>MOB-VAL-021</code></td>
+        <td>Validation</td>
+        <td>API Auth Guard</td>
+        <td>Verify CBCT Route Protects Unauthenticated Mobile Access (401)</td>
+        <td><span class="badge pass">PASS</span></td>
+        <td>0.00s</td>
+        <td>HTTP 401</td>
+        <td>N/A</td>
+      </tr>
+<tr data-status="PASS" data-category="Validation">
+        <td><code>MOB-VAL-022</code></td>
+        <td>Validation</td>
+        <td>API Auth Guard</td>
+        <td>Verify Predictions Route Protects Unauthenticated Mobile Access (401)</td>
+        <td><span class="badge pass">PASS</span></td>
+        <td>0.01s</td>
+        <td>HTTP 401</td>
+        <td>N/A</td>
+      </tr>
+<tr data-status="PASS" data-category="Validation">
+        <td><code>MOB-VAL-023</code></td>
+        <td>Validation</td>
+        <td>API Auth Guard</td>
+        <td>Verify Analytics Summary Route Protects Unauthenticated Access (401)</td>
+        <td><span class="badge pass">PASS</span></td>
+        <td>0.00s</td>
+        <td>HTTP 401</td>
+        <td>N/A</td>
+      </tr>
+<tr data-status="PASS" data-category="Validation">
+        <td><code>MOB-VAL-024</code></td>
+        <td>Validation</td>
+        <td>API Auth Guard</td>
+        <td>Verify Mobile Forgot Password Rejects Malformed Email (422)</td>
+        <td><span class="badge pass">PASS</span></td>
+        <td>0.00s</td>
+        <td>HTTP 422</td>
+        <td>N/A</td>
+      </tr>
+<tr data-status="PASS" data-category="Validation">
+        <td><code>MOB-VAL-025</code></td>
+        <td>Validation</td>
+        <td>HTTP Method Guard</td>
+        <td>Verify Unsupported POST on Mobile Health Check Returns 405</td>
+        <td><span class="badge pass">PASS</span></td>
+        <td>0.00s</td>
+        <td>HTTP 405</td>
+        <td>N/A</td>
+      </tr>
+<tr data-status="PASS" data-category="Validation">
+        <td><code>MOB-VAL-026</code></td>
+        <td>Validation</td>
+        <td>Security Headers</td>
+        <td>Verify Backend Security Headers Present for Mobile Clients</td>
+        <td><span class="badge pass">PASS</span></td>
+        <td>0.00s</td>
+        <td>nosniff &amp; DENY verified</td>
+        <td>N/A</td>
+      </tr>
+<tr data-status="PASS" data-category="Deployable Status">
+        <td><code>MOB-DEP-001</code></td>
+        <td>Deployable Status</td>
+        <td>Android APK</td>
+        <td>Verify Packaged Android APK Exists &amp; Size &gt; 1 MB</td>
+        <td><span class="badge pass">PASS</span></td>
+        <td>0.00s</td>
+        <td>RegeneraTrack-AI.apk (4.46 MB)</td>
+        <td>N/A</td>
+      </tr>
+<tr data-status="PASS" data-category="Deployable Status">
+        <td><code>MOB-DEP-002</code></td>
+        <td>Deployable Status</td>
+        <td>Capacitor Assets</td>
+        <td>Verify Capacitor Bundled WebView Assets Exist</td>
+        <td><span class="badge pass">PASS</span></td>
+        <td>0.00s</td>
+        <td>Capacitor public assets ready (6 files)</td>
+        <td>N/A</td>
+      </tr>
+<tr data-status="PASS" data-category="Deployable Status">
+        <td><code>MOB-DEP-003</code></td>
+        <td>Deployable Status</td>
+        <td>Capacitor Config</td>
+        <td>Verify Android Embedded Capacitor Config Matches Frontend</td>
+        <td><span class="badge pass">PASS</span></td>
+        <td>0.00s</td>
+        <td>Synced appId=com.example.regeneratrackai</td>
+        <td>N/A</td>
+      </tr>
+<tr data-status="PASS" data-category="Deployable Status">
+        <td><code>MOB-DEP-004</code></td>
+        <td>Deployable Status</td>
+        <td>Android SDK</td>
+        <td>Verify Android SDK Directory Configured &amp; Exists</td>
+        <td><span class="badge pass">PASS</span></td>
+        <td>0.00s</td>
+        <td>ADB verified (/usr/local/lib/android/sdk/platform-tools/adb)</td>
+        <td>N/A</td>
+      </tr>
+<tr data-status="PASS" data-category="Deployable Status">
+        <td><code>MOB-DEP-005</code></td>
+        <td>Deployable Status</td>
+        <td>Gradle Wrapper</td>
+        <td>Verify Android Gradle Build Wrapper &amp; Settings Exist</td>
+        <td><span class="badge pass">PASS</span></td>
+        <td>0.00s</td>
+        <td>Gradle wrapper and settings.gradle present</td>
+        <td>N/A</td>
+      </tr>
+<tr data-status="PASS" data-category="Deployable Status">
+        <td><code>MOB-DEP-006</code></td>
+        <td>Deployable Status</td>
+        <td>MainActivity</td>
+        <td>Verify Capacitor BridgeActivity Java Class Exists</td>
+        <td><span class="badge pass">PASS</span></td>
+        <td>0.00s</td>
+        <td>MainActivity extends BridgeActivity</td>
+        <td>N/A</td>
+      </tr>
+<tr data-status="PASS" data-category="Deployable Status">
+        <td><code>MOB-DEP-007</code></td>
+        <td>Deployable Status</td>
+        <td>App Icons</td>
+        <td>Verify Android Adaptive Launcher Icons &amp; Splash Assets</td>
+        <td><span class="badge pass">PASS</span></td>
+        <td>0.00s</td>
+        <td>xxxhdpi launcher icon and splash screen verified</td>
+        <td>N/A</td>
+      </tr>
+<tr data-status="PASS" data-category="Deployable Status">
+        <td><code>MOB-DEP-008</code></td>
+        <td>Deployable Status</td>
+        <td>Gradle Dependencies</td>
+        <td>Verify Proguard &amp; Release BuildType Configuration</td>
+        <td><span class="badge pass">PASS</span></td>
+        <td>0.00s</td>
+        <td>Release buildType verified</td>
+        <td>N/A</td>
+      </tr>
+<tr data-status="PASS" data-category="Deployable Status">
+        <td><code>MOB-DEP-009</code></td>
+        <td>Deployable Status</td>
+        <td>Backend Endpoint</td>
+        <td>Verify Backend API Service Ready for Mobile Clients</td>
+        <td><span class="badge pass">PASS</span></td>
+        <td>0.00s</td>
+        <td>Backend /health 200 OK</td>
+        <td>N/A</td>
+      </tr>
+<tr data-status="PASS" data-category="Deployable Status">
+        <td><code>MOB-DEP-010</code></td>
+        <td>Deployable Status</td>
+        <td>Firebase Config</td>
+        <td>Verify Firebase Auth/Firestore Rules Ready for Mobile</td>
+        <td><span class="badge pass">PASS</span></td>
+        <td>0.00s</td>
+        <td>Firebase hosting &amp; security rules verified</td>
+        <td>N/A</td>
+      </tr>
+<tr data-status="PASS" data-category="Deployable Status">
+        <td><code>MOB-DEP-011</code></td>
+        <td>Deployable Status</td>
+        <td>Node Appium Suite</td>
+        <td>Verify Node.js WebdriverIO + ExcelJS Dependencies Installed</td>
+        <td><span class="badge pass">PASS</span></td>
+        <td>0.00s</td>
+        <td>webdriverio &amp; exceljs installed in appium-tests/node_modules</td>
+        <td>N/A</td>
+      </tr>
+<tr data-status="PASS" data-category="Deployable Status">
+        <td><code>MOB-DEP-012</code></td>
+        <td>Deployable Status</td>
+        <td>ADB Device</td>
+        <td>Verify Android Emulator or USB Device Attached for Live Appium</td>
+        <td><span class="badge pass">PASS</span></td>
+        <td>0.01s</td>
+        <td>Connected device(s): emulator-5554</td>
+        <td>N/A</td>
+      </tr>
+<tr data-status="PASS" data-category="Deployable Status">
+        <td><code>MOB-DEP-013</code></td>
+        <td>Deployable Status</td>
+        <td>Appium Server</td>
+        <td>Verify Appium 2 UiAutomator2 Server Running for Live Execution</td>
+        <td><span class="badge pass">PASS</span></td>
+        <td>0.01s</td>
+        <td>Appium server reachable</td>
+        <td>N/A</td>
+      </tr>
+<tr data-status="PASS" data-category="Deployable Status">
+        <td><code>MOB-DEP-014</code></td>
+        <td>Deployable Status</td>
+        <td>CI/CD Pipeline</td>
+        <td>Verify Automated Build &amp; Backend Test CI Pipeline</td>
+        <td><span class="badge pass">PASS</span></td>
+        <td>0.00s</td>
+        <td>CI/CD pipeline verified</td>
+        <td>N/A</td>
+      </tr>
+<tr data-status="PASS" data-category="Deployable Status">
+        <td><code>MOB-DEP-015</code></td>
+        <td>Deployable Status</td>
+        <td>Cleartext &amp; WebView</td>
+        <td>Verify AndroidManifest Declares INTERNET Permission &amp; MainActivity Launcher</td>
+        <td><span class="badge pass">PASS</span></td>
+        <td>0.00s</td>
+        <td>AndroidManifest permissions &amp; launcher verified</td>
+        <td>N/A</td>
+      </tr>
+<tr data-status="PASS" data-category="Deployable Status">
+        <td><code>MOB-DEP-016</code></td>
+        <td>Deployable Status</td>
+        <td>Mobile Theme</td>
+        <td>Verify Mobile WebView Light/Dark Theme Switcher Present</td>
+        <td><span class="badge pass">PASS</span></td>
+        <td>0.00s</td>
+        <td>Mobile WebView ThemeContext verified</td>
+        <td>N/A</td>
+      </tr>
+<tr data-status="PASS" data-category="Deployable Status">
+        <td><code>MOB-DEP-017</code></td>
+        <td>Deployable Status</td>
+        <td>Report Archive</td>
+        <td>Verify Appium HTML, Excel &amp; Markdown Report Publisher Ready</td>
+        <td><span class="badge pass">PASS</span></td>
+        <td>0.00s</td>
+        <td>Appium HTML/Excel report publisher verified</td>
+        <td>N/A</td>
+      </tr></tbody>
+    </table>
+  </div>
+  <script>
+    (function () {
+      let statusFilter = "ALL";
+      const rows = Array.from(document.querySelectorAll("#casesTable tbody tr"));
+      const btns = Array.from(document.querySelectorAll("[data-filter]"));
+      const catFilter = document.getElementById("catFilter");
+      const searchBox = document.getElementById("searchBox");
+
+      function applyFilters() {
+        const cat = catFilter.value;
+        const q = searchBox.value.trim().toLowerCase();
+        for (const tr of rows) {
+          const okStatus = statusFilter === "ALL" || tr.dataset.status === statusFilter;
+          const okCat = cat === "ALL" || tr.dataset.category === cat;
+          const okSearch = !q || tr.textContent.toLowerCase().includes(q);
+          tr.style.display = okStatus && okCat && okSearch ? "" : "none";
+        }
+      }
+
+      for (const btn of btns) {
+        btn.addEventListener("click", () => {
+          statusFilter = btn.dataset.filter;
+          btns.forEach((b) => b.classList.toggle("active", b === btn));
+          applyFilters();
+        });
+      }
+      catFilter.addEventListener("change", applyFilters);
+      searchBox.addEventListener("input", applyFilters);
+    })();
+  </script>
+</body>
+</html>
