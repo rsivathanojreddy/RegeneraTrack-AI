@@ -30,6 +30,7 @@ async function main() {
 
   if (preflightOnly) process.exit(ready ? 0 : 1);
   if (!ready && !offlineAudit) {
+    console.error(`::error::Appium preflight not ready: ${JSON.stringify(preflight)}`);
     console.log("\nRun `npm run audit:offline` to execute Unit, API Validation, and APK Deployable Status checks without a connected device.");
     process.exit(2);
   }
