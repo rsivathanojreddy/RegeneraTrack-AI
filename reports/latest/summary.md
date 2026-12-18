@@ -1,13 +1,13 @@
 # Android Appium Test Summary
 
-Build Number: 21
-Execution Date: 2026-12-18T12:00:41.525Z
+Build Number: 22
+Execution Date: 2026-12-18T12:09:28.180Z
 
 Total Tests: 116
-Passed: 74
-Failed: 1
+Passed: 75
+Failed: 0
 Skipped: 41
-Pass Rate: 98.67% (Overall: 63.79%)
+Pass Rate: 100% (Overall: 64.66%)
 
 Report URL:
 https://rsivathanojreddy.github.io/RegeneraTrack-AI/reports/latest/execution-report.html
@@ -16,7 +16,7 @@ https://rsivathanojreddy.github.io/RegeneraTrack-AI/reports/latest/execution-rep
 
 | Category | Total | Passed | Failed | Skipped | Status |
 |---|---:|---:|---:|---:|---|
-| UI/UX | 22 | 9 | 1 | 12 | FAIL |
+| UI/UX | 22 | 10 | 0 | 12 | PARTIAL |
 | Functional | 33 | 8 | 0 | 25 | PARTIAL |
 | Unit | 18 | 18 | 0 | 0 | PASS |
 | Validation | 26 | 22 | 0 | 4 | PARTIAL |
@@ -24,7 +24,4 @@ https://rsivathanojreddy.github.io/RegeneraTrack-AI/reports/latest/execution-rep
 
 ## Failed Tests
 
-- **MOB-UIX-008** — Verify Mobile Role Dropdown (Periodontist / Researcher) Selection: Failed: Expected values to be strictly equal:
-
-'' !== 'researcher'
-
+- None
