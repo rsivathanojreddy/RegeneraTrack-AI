@@ -129,58 +129,92 @@ jobs:
 
       - name: Start Android Emulator, Install APK, Run Appium E2E Tests
         id: appium_run
-        uses: reactivecircus/android-emulator-runner@v2
-        with:
-          api-level: 33
-          target: google_apis
-          arch: x86_64
-          profile: pixel_6
-          ram-size: 2048
-          heap-size: 512
-          emulator-options: -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
-          disable-animations: true
-          script: |
-            set +e
-            mkdir -p "Test Results/Logs"
-            adb wait-for-device
-            adb devices
-            adb install -r RegeneraTrack-AI.apk
+        shell: bash
+        run: |
+          set -e
+          mkdir -p "Test Results/Logs"
+          SDK_DIR="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          export PATH="$SDK_DIR/cmdline-tools/latest/bin:$SDK_DIR/platform-tools:$SDK_DIR/emulator:$PATH"
+          SDKMANAGER=$(command -v sdkmanager || find "$SDK_DIR/cmdline-tools" -name sdkmanager -type f 2>/dev/null | head -n 1)
+          AVDMANAGER=$(command -v avdmanager || find "$SDK_DIR/cmdline-tools" -name avdmanager -type f 2>/dev/null | head -n 1)
 
-            appium --address 127.0.0.1 --port 4723 --relaxed-security --allow-insecure=uiautomator2:chromedriver_autodownload > "Test Results/Logs/appium-server.log" 2>&1 &
-            APPIUM_PID=$!
-            APPIUM_UP=0
-            for i in $(seq 1 30); do
-              if curl -s -f http://127.0.0.1:4723/status > /dev/null; then
-                echo "Appium server ready on port 4723"
-                APPIUM_UP=1
-                break
-              fi
-              sleep 1
-            done
-            if [ "$APPIUM_UP" -ne 1 ]; then
-              echo "::error::Appium server failed to start on port 4723"
-              cat "Test Results/Logs/appium-server.log" || true
-              exit 1
+          echo "Installing Android 33 x86_64 google_apis system image & emulator..."
+          yes | "$SDKMANAGER" --sdk_root="$SDK_DIR" --licenses >/dev/null 2>&1 || true
+          "$SDKMANAGER" --sdk_root="$SDK_DIR" "emulator" "system-images;android-33;google_apis;x86_64" > "Test Results/Logs/sdkmanager-emulator.log" 2>&1 || {
+            tail -n 30 "Test Results/Logs/sdkmanager-emulator.log"
+            exit 1
+          }
+
+          echo "no" | "$AVDMANAGER" create avd --force -n regeneratrack_avd -k "system-images;android-33;google_apis;x86_64" --abi google_apis/x86_64
+
+          "$SDK_DIR/emulator/emulator" -avd regeneratrack_avd -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -memory 3072 > "Test Results/Logs/emulator.log" 2>&1 &
+          EMU_PID=$!
+
+          echo "Waiting for Android emulator to boot..."
+          adb wait-for-device
+          BOOTED=0
+          for i in $(seq 1 90); do
+            STATUS=$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r\n' || true)
+            if [ "$STATUS" = "1" ]; then
+              BOOTED=1
+              echo "Android Emulator booted cleanly in $((i * 2))s"
+              break
             fi
+            sleep 2
+          done
+          if [ "$BOOTED" -ne 1 ]; then
+            echo "::error::Android emulator failed to complete boot"
+            tail -n 50 "Test Results/Logs/emulator.log" || true
+            kill "$EMU_PID" || true
+            exit 1
+          fi
 
-            cd appium-tests
-            BUILD_NUMBER="${{ github.run_number }}" \
-            PAGES_BASE_URL="https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}" \
-            APPIUM_APK_PATH="${{ github.workspace }}/RegeneraTrack-AI.apk" \
-            APPIUM_TEST_EMAIL="${{ secrets.APPIUM_TEST_EMAIL }}" \
-            APPIUM_TEST_PASSWORD="${{ secrets.APPIUM_TEST_PASSWORD }}" \
-            npm test
-            TEST_EXIT=$?
-            cd ..
+          adb shell settings put global window_animation_scale 0 || true
+          adb shell settings put global transition_animation_scale 0 || true
+          adb shell settings put global animator_duration_scale 0 || true
+          adb devices
+          adb install -r RegeneraTrack-AI.apk
 
-            adb logcat -d > "Test Results/Logs/adb-logcat.log" 2>&1 || true
-            kill "$APPIUM_PID" || true
-            cp "Test Results/Logs/appium-server.log" "Test Results/HTML/logs/appium-server.log" 2>/dev/null || true
-            cp "Test Results/Logs/backend-api.log" "Test Results/HTML/logs/backend-api.log" 2>/dev/null || true
-            if [ "$TEST_EXIT" -ne 0 ]; then
-              tail -n 60 "Test Results/Logs/appium-server.log" || true
+          appium --address 127.0.0.1 --port 4723 --relaxed-security --allow-insecure=uiautomator2:chromedriver_autodownload > "Test Results/Logs/appium-server.log" 2>&1 &
+          APPIUM_PID=$!
+          APPIUM_UP=0
+          for i in $(seq 1 30); do
+            if curl -s -f http://127.0.0.1:4723/status > /dev/null; then
+              echo "Appium server ready on port 4723"
+              APPIUM_UP=1
+              break
             fi
-            exit "$TEST_EXIT"
+            sleep 1
+          done
+          if [ "$APPIUM_UP" -ne 1 ]; then
+            echo "::error::Appium server failed to start on port 4723"
+            cat "Test Results/Logs/appium-server.log" || true
+            kill "$EMU_PID" || true
+            exit 1
+          fi
+
+          set +e
+          cd appium-tests
+          BUILD_NUMBER="${{ github.run_number }}" \
+          PAGES_BASE_URL="https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}" \
+          APPIUM_APK_PATH="${{ github.workspace }}/RegeneraTrack-AI.apk" \
+          APPIUM_TEST_EMAIL="${{ secrets.APPIUM_TEST_EMAIL }}" \
+          APPIUM_TEST_PASSWORD="${{ secrets.APPIUM_TEST_PASSWORD }}" \
+          npm test
+          TEST_EXIT=$?
+          cd ..
+
+          adb logcat -d > "Test Results/Logs/adb-logcat.log" 2>&1 || true
+          kill "$APPIUM_PID" || true
+          kill "$EMU_PID" || true
+          mkdir -p "Test Results/HTML/logs"
+          cp "Test Results/Logs/appium-server.log" "Test Results/HTML/logs/appium-server.log" 2>/dev/null || true
+          cp "Test Results/Logs/backend-api.log" "Test Results/HTML/logs/backend-api.log" 2>/dev/null || true
+          cp "Test Results/Logs/emulator.log" "Test Results/HTML/logs/emulator.log" 2>/dev/null || true
+          if [ "$TEST_EXIT" -ne 0 ]; then
+            tail -n 60 "Test Results/Logs/appium-server.log" || true
+          fi
+          exit "$TEST_EXIT"
 
       - name: Upload Test Results Artifacts
         if: always()
