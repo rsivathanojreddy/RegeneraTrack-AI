@@ -116,9 +116,12 @@ export class RegeneraTrackAndroidE2ESuite {
       }],
       ["MOB-UIX-008", "Role Selector UX", "/login (Register)", "Verify Mobile Role Dropdown (Periodontist / Researcher) Selection", "Medium", "WEBVIEW", async () => {
         await this.mgr.click("//button[contains(., 'Register')]");
-        await this.mgr.click("//select/option[@value='researcher']");
+        const selectEl = await this.mgr.waitVisible("//select");
+        await selectEl.selectByAttribute("value", "researcher");
+        const selectedVal = await selectEl.getValue();
+        assert.equal(selectedVal, "researcher");
         await this.mgr.click("//button[contains(., 'Sign In')]");
-        return "Mobile role dropdown verified";
+        return `Mobile role dropdown verified (${selectedVal})`;
       }],
       ["MOB-UIX-009", "SMS Form UX", "/login (SMS)", "Verify Mobile Tel Input Keyboard Type & Recaptcha Container", "Medium", "WEBVIEW", async () => {
         await this.mgr.click("//button[contains(., 'SMS')]");
@@ -178,7 +181,10 @@ export class RegeneraTrackAndroidE2ESuite {
       this.def("MOB-FNC-001", "Functional", "Native Launch", "MainActivity", "Launch APK & Verify Active Activity Name", "Critical", "NATIVE_APP", "Appium session running", "Inspect currentActivity", "Activity equals .MainActivity", async () => {
         this.requireDriver();
         await this.mgr.switchToNative();
-        const act = await this.mgr.driver.currentActivity();
+        const act = typeof this.mgr.driver.getCurrentActivity === "function"
+          ? await this.mgr.driver.getCurrentActivity()
+          : await this.mgr.driver.currentActivity();
+        assert.ok(String(act).includes("MainActivity"), `Expected MainActivity, got ${act}`);
         return `Active activity=${act}`;
       }),
       this.def("MOB-FNC-002", "Functional", "Hybrid Context", "WebView Attach", "Switch Context NATIVE_APP -> WEBVIEW_com.example.regeneratrackai", "Critical", "WEBVIEW", "MainActivity running", "Switch into WebView context", "WebView DOM readyState=complete", async () => {
