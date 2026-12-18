@@ -117,8 +117,8 @@ export class RegeneraTrackAndroidE2ESuite {
       ["MOB-UIX-008", "Role Selector UX", "/login (Register)", "Verify Mobile Role Dropdown (Periodontist / Researcher) Selection", "Medium", "WEBVIEW", async () => {
         await this.mgr.click("//button[contains(., 'Register')]");
         const selectEl = await this.mgr.waitVisible("//select");
-        await selectEl.selectByAttribute("value", "researcher");
-        const selectedVal = await selectEl.getValue();
+        await selectEl.selectByVisibleText("Researcher");
+        const selectedVal = await selectEl.getProperty("value");
         assert.equal(selectedVal, "researcher");
         await this.mgr.click("//button[contains(., 'Sign In')]");
         return `Mobile role dropdown verified (${selectedVal})`;
